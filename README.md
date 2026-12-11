@@ -12,47 +12,32 @@ Die Vorschau lädt die Spielerdaten per `fetch`, deshalb braucht sie einen klein
 npx serve .
 ```
 
-Dann die angezeigte Adresse öffnen. Oben stehen die sieben Seltenheiten zum Kippen, darunter alle Karten der Saison.
+Dann die angezeigte Adresse öffnen. Oben stehen die fünf Editionen, darunter die Saisons, die acht Ränge und alle Karten mit Filter.
 
-## Eigene Fotos
+## Die Karte: Edition, Saison, Rang
 
-In der Vorschau unter „Deine Fotos“ auf „Ordner wählen“ oder „Fotos wählen“ tippen. Jedes Bild landet automatisch auf der passenden Karte und bleibt in diesem Browser gespeichert (IndexedDB). Es wird nichts hochgeladen, und im Repo liegen keine Fotos.
+Jede Karte hat drei Merkmale, die unabhängig voneinander sind.
 
-So müssen die Dateien heißen:
+| Merkmal | Was es bestimmt | Werte |
+| --- | --- | --- |
+| Edition | Aufbau und Motiv der Karte | Basis, Rookie, Coach, Weltmeister, Legende |
+| Saison | Farben und kleine Abwandlungen innerhalb der Edition | Season 1 bis 8, 2021–22, 2022–23, 2024, 2025, 2026 |
+| Rang | Rand, Abzeichen mit acht Strichen, Glanz beim Kippen | Bronze, Silber, Gold, Platin, Diamant, Champion, Grand Champion, Supersonic Legend |
 
-| Dateiname | Karte |
-| --- | --- |
-| `zen.jpg` | Gamertag. Groß- und Kleinschreibung, Punkte und Leerzeichen sind egal (`m0nkey_m00n.png`, `Atow.jpg`) |
-| `eu-007.jpg` | Kartennummer aus `data/players.json` (Feld `id`). Die sicherste Variante |
-| `RLCS_2026_World_Championship_Aleksander_Jachimiak_zen.jpg` | Längere Namen gehen auch, solange der Gamertag als eigenes Wort darin steht |
+Die Editionen:
 
-- Ein neues Foto für dieselbe Karte ersetzt das alte.
-- Große Bilder werden beim Einlesen auf höchstens 1200 Pixel verkleinert. Freisteller als PNG behalten ihre Transparenz und stehen dann vor dem Spielfeld-Hintergrund.
-- Am Handy vergibt die Foto-Mediathek oft eigene Namen wie `IMG_1234.jpeg`. Dann die Bilder über die Dateien-App wählen, dort bleiben die Namen erhalten.
-- Die Fotos hängen am Browser und an der Adresse der Seite. Auf einem anderen Gerät oder in einem anderen Browser einmal neu wählen.
-- In `data/players.json` steht bei jeder Karte unter `bildQuelle` eine Seite, auf der ein passendes Foto zu finden ist. Diese Fotos sind urheberrechtlich geschützt: Bevor das Spiel öffentlich wird, braucht jedes Foto eine Erlaubnis.
+| Edition | Wer | Design |
+| --- | --- | --- |
+| Basis | Alle Spieler der Weltmeisterschaft einer Saison | Stadion bei Nacht: Bildfenster in Spielfeldform, Flutlicht in den zwei Saisonfarben |
+| Rookie | Neulinge bei ihrer ersten Weltmeisterschaft | Leuchtende Karte in der warmen Saisonfarbe, schräg angeschnittenes Bild, Boost-Streifen |
+| Coach | Trainer der Teams | Taktiktafel mit gezeichnetem Spielzug, Foto als angeklebter Abzug |
+| Weltmeister | Weltmeister jeder Saison seit 2021–22, dazu die Titel im 2v2 und 1v1 | Foto bis zum Rand, goldene Linie, Medaillenband in den Saisonfarben mit einem Stern je Spieler im Team |
+| Legende | Weltmeister der Seasons 1 bis 8 | Heller Karton mit feinen Linien wie auf einer Urkunde, Bild im Bogen in der Tinte der Season, Siegel |
 
-## Aufbau
-
-| Pfad | Inhalt |
-| --- | --- |
-| `css/card.css` | Die Karte: Aufbau, sieben Seltenheiten, Lichtreflex |
-| `css/fonts.css` | Schrift Anybody |
-| `js/card.js` | Karte aus den Daten bauen, Kippen mit Maus, Finger oder Lagesensor |
-| `js/photos.js` | Eigene Fotos: per Dateiname zuordnen und im Browser speichern |
-| `data/players.json` | Eine Zeile pro Karte (79 Karten, Kader der Worlds 2026) |
-| `tools/build_players.py` | Erzeugt `data/players.json`. Seltenheiten und Editionen hier pflegen |
-| `assets/flags/` | Flaggen (flag-icons, MIT) |
-| `assets/fonts/` | Anybody (SIL Open Font License) |
-| `index.html` | Vorschauseite |
-
-## Die Karte
-
+- Jede Saison hat zwei Farben. Dazu ändern sich je Saison Winkel und Abstände der Muster, und Schrägen werden gespiegelt.
+- Der Rang verändert nur Rand, Abzeichen und Glanz: Bronze matt, Silber gebürstet, Gold glänzend, Platin kühl, Diamant mit Glitzer, Champion mit Holo, Grand Champion mit umlaufendem Lichtrand, Supersonic Legend in Perlmutt mit Funkeln.
+- Das Holo ist ein Gradnetz aus Längen- und Breitenkreisen, passend zu „World“. Auf Legenden ist es eine Goldfolie.
 - Format 5:7. Alle Maße hängen an der Kartenbreite, die Karte funktioniert von der Albumkachel bis zur Großansicht.
-- Seltenheit erkennt man am Material des Rahmens und am Licht: Bronze matt, Silber gebürstet, Gold glänzend, Platin kühl, Diamant mit Glitzer, Champion mit Holo, das beim Kippen wandert, Grand Champion mit animiertem Rahmen und leuchtendem Bild.
-- Die Balken oben links zeigen die Stufe zusätzlich als Zahl von eins bis sieben, damit man sie auch ohne Farbe erkennt.
-- Das Holo ist ein Gradnetz aus Längen- und Breitenkreisen, passend zu „World“.
-- Das Bildfenster hat die Form eines Spielfelds. Ohne Foto sieht man Mittellinie und Mittelkreis.
 - Der Gamertag wird automatisch auf die Breite eingepasst (`WorldCards.fitTag`).
 
 ```js
@@ -62,9 +47,45 @@ container.appendChild(karte);
 WorldCards.fitTag(karte);
 ```
 
+Neue Saison: in `css/card.css` unter „Saisons“ eine Zeile mit zwei Farben ergänzen und in `tools/build_players.py` unter `SAISONS` eintragen. Neue Edition: in `css/card.css` unter „Editionen“ einen Block anlegen, der Name der Edition in den Daten wird klein geschrieben zum Wert von `data-edition`.
+
+## Eigene Fotos
+
+1. In der Vorschau auf eine Karte tippen.
+2. Auf „Foto wählen“ tippen und ein Bild vom Handy oder PC aussuchen.
+3. Fertig. Das Foto bleibt in diesem Browser gespeichert (IndexedDB).
+
+- Es wird nichts hochgeladen, und im Repo liegen keine Fotos.
+- Ein Foto reicht für alle Karten desselben Spielers. Wer für eine einzelne Karte ein anderes Bild will, wählt es dort.
+- Am PC geht auch: Bild kopieren und in der großen Ansicht mit Strg+V oder Cmd+V einfügen, oder die Bilddatei auf die Karte ziehen.
+- „Foto im Internet suchen“ öffnet die Seite des Spielers (`bildQuelle` in den Daten). Diese Fotos sind urheberrechtlich geschützt: Bevor das Spiel öffentlich wird, braucht jedes Foto eine Erlaubnis.
+- Große Bilder werden auf höchstens 1200 Pixel verkleinert. Freisteller als PNG behalten ihre Transparenz.
+- Legenden zeigen jedes Foto einfarbig in der Tinte ihrer Season.
+- Die Fotos hängen am Browser und an der Adresse der Seite. Auf einem anderen Gerät oder in einem anderen Browser einmal neu wählen.
+
+## Aufbau
+
+| Pfad | Inhalt |
+| --- | --- |
+| `css/card.css` | Die Karte: Grundgerüst, acht Ränge, Saisons, fünf Editionen |
+| `css/fonts.css` | Schrift Anybody |
+| `js/card.js` | Karte aus den Daten bauen, Kippen mit Maus, Finger oder Lagesensor |
+| `js/photos.js` | Eigene Fotos verkleinern und im Browser speichern |
+| `data/players.json` | Eine Zeile pro Karte (121 Karten), dazu die Listen der Ränge, Editionen und Saisons |
+| `tools/build_players.py` | Erzeugt `data/players.json`. Kader, Ränge und Editionen hier pflegen |
+| `assets/flags/` | Flaggen (flag-icons, MIT, einige selbst gezeichnet) |
+| `assets/fonts/` | Anybody (SIL Open Font License) |
+| `index.html` | Vorschauseite |
+
 ## Spielerdaten
 
-Kader der RLCS 2026 World Championship laut Liquipedia, abgerufen am 11.12.2026. Die Seltenheit ist von Hand nach dem Abschneiden bei den Worlds verteilt. Zum Ändern `tools/build_players.py` anpassen und ausführen:
+Kader laut Liquipedia, abgerufen am 11.12.2026: die RLCS 2026 World Championship (58 Spieler, 2 Rookies, 19 Coaches) und die Siegerteams aller Weltmeisterschaften seit Season 1.
+
+- `spieler` ist bei allen Karten desselben Menschen gleich (zen hat drei Karten).
+- Ränge der Saison 2026 sind von Hand nach dem Abschneiden bei den Worlds verteilt.
+- Weltmeister- und Legenden-Karten sind Grand Champion. Supersonic Legend ist, wer zum zweiten Mal oder öfter Weltmeister wurde, und die Weltmeister der laufenden Saison.
+
+Zum Ändern `tools/build_players.py` anpassen und ausführen:
 
 ```
 python3 tools/build_players.py
@@ -73,4 +94,4 @@ python3 tools/build_players.py
 ## Noch nicht getestet
 
 - Das Neigen über den Lagesensor (`WorldCards.enableGyro`) konnte bisher auf keinem echten Handy geprüft werden.
-- „Ordner wählen“ ist nur mit einer nachgestellten Auswahl getestet, nicht mit dem echten Ordner-Dialog. „Fotos wählen“, das Speichern und das Entfernen sind im Browser getestet.
+- Die Foto-Auswahl ist im Browser mit Handy-Maßen getestet, nicht auf einem echten Handy. Das Einfügen aus der Zwischenablage ist nur nachgestellt getestet.

@@ -1,21 +1,42 @@
 /* World Cards – Kartenbaustein
    Eine Karte ist 5:7 und skaliert mit ihrer Breite (alle Maße in cqw).
-   Seltenheit = Material des Rahmens + Licht. Gesteuert über data-rarity:
-   bronze | silber | gold | platin | diamant | champion | grandchampion
-   Kippen: card.js setzt --rx/--ry (Grad), --px/--py (Lichtpunkt in %),
-   --mx/--my (-1..1) und --on (0..1) auf .wc-card. */
+
+   Drei Merkmale, drei Attribute auf .wc-card:
+     data-edition  basis | rookie | coach | weltmeister | legende     Aufbau und Motiv der Karte
+     data-season   s1 … s8 | 2021-22 | 2022-23 | 2024 | 2025 | 2026   Farben und Muster innerhalb der Edition
+     data-rarity   bronze | silber | gold | platin | diamant |
+                   champion | grandchampion | ssl                     Rang: nur Rand, Abzeichen und Glanz
+
+   Neue Saison: einen Block unter „Saisons“ ergänzen. Neue Edition: einen Block unter „Editionen“.
+   Kippen: card.js setzt --rx/--ry (Grad), --px/--py (Lichtpunkt in %), --mx/--my (-1..1), --on (0..1). */
 
 .wc-card {
   --rx: 0deg; --ry: 0deg; --px: 50%; --py: 30%; --mx: 0; --my: 0; --on: 0;
-  --ink: #0d1422;
-  --text: #f2f5f9;
-  --text-soft: rgba(242, 245, 249, .78);
+
+  /* Rang (Vorgabe: Bronze) */
   --edge: linear-gradient(140deg, #caa27e, #5a341c 45%, #b98a62);
-  --plate: linear-gradient(160deg, #8b5937, #6f4326 48%, #7f4f2e);
-  --accent: #c98d5e;
+  --metal: linear-gradient(160deg, #b98660, #7a4a2a 60%, #9a673f);
+  --metal-ink: #fff1e2;
   --glow: rgba(201, 141, 94, 0);
   --glare: .22;
   --tilt: 1;
+  --rim: 1cqw;
+
+  /* Saison (Vorgabe: 2026) */
+  --s-a: #1f6bff; --s-b: #ff7a1a;
+  --s-k: 0; --s-m: 0; --s-flip: 1;
+  --s-ink: color-mix(in srgb, var(--s-a) 20%, #05080f);
+
+  /* Edition (Vorgabe: Basis) */
+  --ink: #0d1422;
+  --text: #f2f5f9;
+  --text-soft: rgba(242, 245, 249, .78);
+  --plate: linear-gradient(160deg, color-mix(in srgb, var(--s-a) 38%, var(--s-ink)), var(--s-ink) 52%, color-mix(in srgb, var(--s-b) 24%, var(--s-ink)));
+  --sil: color-mix(in srgb, var(--s-a) 30%, #0c1424);
+  --fx-blend: screen;
+  --foil-clear: ellipse 62% 52% at 50% 34%;
+  --tag-size: 17; --tag-min: 50; --tag-max: 150;
+
   container-type: inline-size;
   display: block;
   width: 100%;
@@ -46,55 +67,54 @@
 }
 .wc-card.is-tilting { --speed: .08s; }
 
-/* Rahmenfläche */
+/* Kartenfläche, Motiv der Edition, Glanz des Rangs */
+.wc-plate, .wc-deco, .wc-fx {
+  position: absolute; inset: var(--rim);
+  border-radius: calc(4.6cqw - var(--rim));
+}
 .wc-plate {
-  position: absolute; inset: .7cqw;
-  border-radius: 4cqw;
   background: var(--plate);
-  box-shadow: inset 0 .25cqw .3cqw rgba(255, 255, 255, .22), inset 0 -.3cqw .5cqw rgba(0, 0, 0, .3);
+  box-shadow: inset 0 .25cqw .3cqw rgba(255, 255, 255, .2), inset 0 -.3cqw .5cqw rgba(0, 0, 0, .3);
 }
-/* Effektschicht auf dem Rahmen (Bürstung, Glitzer, Holo) */
-.wc-fx {
-  position: absolute; inset: .7cqw;
-  border-radius: 4cqw;
-  pointer-events: none;
-}
+.wc-deco, .wc-fx { pointer-events: none; overflow: hidden; }
 
-/* Kopfzeile */
-.wc-head, .wc-foot {
-  position: absolute; left: 4.6cqw; right: 4.6cqw;
-  display: flex; align-items: center; justify-content: space-between; gap: 2cqw;
-  z-index: 2;
+/* Rang-Abzeichen: Metallplättchen mit acht Strichen */
+.wc-rarity {
+  position: absolute; z-index: 3; left: 4cqw; top: 3.3cqw; height: 6.2cqw;
+  display: flex; align-items: center; gap: 1.5cqw;
+  padding: 0 3.3cqw 0 2.2cqw;
+  background: var(--metal); color: var(--metal-ink);
+  border-radius: 1.2cqw 0 0 1.2cqw;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 2cqw) 100%, 0 100%);
 }
-.wc-head { top: 2.6cqw; height: 8cqw; }
-.wc-foot { bottom: 2.4cqw; height: 7.4cqw; }
-
-.wc-rarity { display: flex; align-items: center; gap: 2cqw; min-width: 0; }
-.wc-pips { display: flex; gap: .7cqw; transform: skewX(-18deg); flex: none; }
-.wc-pips i {
-  display: block; width: 1.35cqw; height: 4.2cqw; border-radius: .25cqw;
-  background: currentColor; opacity: .26;
-}
+.wc-pips { display: flex; gap: .55cqw; transform: skewX(-18deg); flex: none; }
+.wc-pips i { display: block; width: 1.05cqw; height: 3.5cqw; border-radius: .2cqw; background: currentColor; opacity: .25; }
 .wc-card[data-rarity="bronze"] .wc-pips i:nth-child(-n+1),
 .wc-card[data-rarity="silber"] .wc-pips i:nth-child(-n+2),
 .wc-card[data-rarity="gold"] .wc-pips i:nth-child(-n+3),
 .wc-card[data-rarity="platin"] .wc-pips i:nth-child(-n+4),
 .wc-card[data-rarity="diamant"] .wc-pips i:nth-child(-n+5),
 .wc-card[data-rarity="champion"] .wc-pips i:nth-child(-n+6),
-.wc-card[data-rarity="grandchampion"] .wc-pips i:nth-child(-n+7) { opacity: 1; }
-
+.wc-card[data-rarity="grandchampion"] .wc-pips i:nth-child(-n+7),
+.wc-card[data-rarity="ssl"] .wc-pips i:nth-child(-n+8) { opacity: 1; }
 .wc-rarity-name {
-  font-size: 4.3cqw; font-weight: 800; font-style: italic; font-stretch: 105%;
+  font-size: 3.5cqw; font-weight: 800; font-style: italic; font-stretch: 100%;
   letter-spacing: .01em; white-space: nowrap; line-height: 1;
 }
-.wc-origin { display: flex; align-items: center; gap: 1.8cqw; flex: none; }
+.wc-card[data-rarity="grandchampion"] .wc-rarity-name { font-stretch: 88%; }
+.wc-card[data-rarity="ssl"] .wc-rarity-name { font-stretch: 76%; }
+
+.wc-origin {
+  position: absolute; z-index: 3; right: 4.6cqw; top: 3.3cqw; height: 6.2cqw;
+  display: flex; align-items: center; gap: 1.7cqw;
+}
 .wc-flag {
   width: 6.4cqw; height: 4.8cqw; object-fit: cover; border-radius: .7cqw; display: block;
   box-shadow: 0 0 0 .2cqw rgba(0, 0, 0, .28);
 }
-.wc-region { font-size: 4.3cqw; font-weight: 800; font-stretch: 95%; letter-spacing: .03em; line-height: 1; }
+.wc-region { font-size: 4.1cqw; font-weight: 800; font-stretch: 95%; letter-spacing: .03em; line-height: 1; }
 
-/* Bildfenster in Spielfeldform (abgeschrägte Ecken) */
+/* Bildfenster */
 .wc-window {
   --c: 5.4cqw;
   position: absolute; left: 3.6cqw; right: 3.6cqw; top: 12cqw; bottom: 11.4cqw;
@@ -109,14 +129,13 @@
   clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
   overflow: hidden;
 }
-/* Spielfeld-Hintergrund: Mittellinie, Mittelkreis, Flutlicht */
-.wc-pitch {
-  position: absolute; inset: 0;
+/* Hintergrund hinter dem Foto. Ohne Foto steht hier ein Schattenriss. */
+.wc-pitch { position: absolute; inset: 0; }
+.wc-pitch::after {
+  content: ""; position: absolute; inset: 0;
   background:
-    radial-gradient(circle at 50% 44%, transparent 0 17.6cqw, rgba(255, 255, 255, .13) 17.7cqw 18.1cqw, transparent 18.2cqw),
-    linear-gradient(to bottom, transparent calc(44% - .2cqw), rgba(255, 255, 255, .13) calc(44% - .2cqw) calc(44% + .2cqw), transparent calc(44% + .2cqw)),
-    radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 70%),
-    linear-gradient(to bottom, #18233a, #0a101c);
+    radial-gradient(ellipse 15.5% 12.4% at 50% 36%, var(--sil) 97%, transparent 100%),
+    radial-gradient(ellipse 38% 40% at 50% 88%, var(--sil) 98%, transparent 100%);
 }
 .wc-photo {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -126,45 +145,34 @@
 /* Fotofeld in Claude Design: ein hineingezogenes Bild bekommt denselben Zuschnitt wie .wc-photo */
 .wc-view [data-picture-slot] { object-fit: cover; object-position: 50% 18%; background-size: cover; background-position: 50% 18%; filter: contrast(1.08) saturate(1.06); }
 .wc-view [data-picture-slot] img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
-.wc-card[data-rarity="grandchampion"] .wc-view [data-picture-slot] { filter: contrast(1.12) saturate(1.2) brightness(1.08); }
-/* Farbstimmung über dem Foto: Bühnenlicht von oben links, Gegenlicht unten rechts, Vignette, Verlauf fürs Namensband */
-.wc-grade {
-  position: absolute; inset: 0; pointer-events: none;
-  background:
-    linear-gradient(to top, var(--ink) 0, color-mix(in srgb, var(--ink) 92%, transparent) 17%, transparent 50%),
-    radial-gradient(90% 60% at 0% 0%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 70%),
-    radial-gradient(70% 50% at 100% 78%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
-    radial-gradient(120% 90% at 50% 38%, transparent 55%, rgba(4, 8, 16, .55) 100%);
-}
-.wc-foil { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.wc-grade, .wc-foil { position: absolute; inset: 0; pointer-events: none; }
+.wc-foil { opacity: 0; }
 
-/* Namensband */
+.wc-mark { position: absolute; z-index: 3; pointer-events: none; white-space: nowrap; line-height: .9; }
+.wc-stars { display: none; }
+
 .wc-name {
-  position: absolute; left: 4.4cqw; right: 4.4cqw; bottom: 4.6cqw;
-  display: flex; flex-direction: column; gap: 1.5cqw;
+  position: absolute; z-index: 3; left: 8.6cqw; right: 8.6cqw; bottom: 16.6cqw;
+  display: flex; flex-direction: column; gap: 1.5cqw; pointer-events: none;
 }
 .wc-tag {
-  font-size: 15cqw; font-weight: 900; font-style: italic; font-stretch: 100%;
+  font-size: calc(var(--tag-size) * 1cqw); font-weight: 900; font-style: italic; font-stretch: 100%;
   line-height: .92; white-space: nowrap; letter-spacing: -.01em;
   align-self: flex-start; padding-right: 1.4cqw; margin-left: -.4cqw;
   text-shadow: 0 .5cqw 1.6cqw rgba(0, 0, 0, .55);
 }
 .wc-team {
   display: flex; align-items: center; gap: 1.8cqw;
-  font-size: 4.1cqw; font-weight: 650; font-stretch: 92%; line-height: 1; color: var(--text-soft);
+  font-size: 4.1cqw; font-weight: 650; font-stretch: 92%; line-height: 1; color: var(--text-soft); white-space: nowrap;
 }
-.wc-team::before { content: ""; width: 5.2cqw; height: .7cqw; background: var(--accent); transform: skewX(-18deg); flex: none; }
+.wc-team::before { content: ""; width: 5.2cqw; height: .7cqw; background: var(--s-b); transform: skewX(-18deg); flex: none; }
 
-/* Fußzeile */
 .wc-edition {
+  position: absolute; z-index: 3; left: 4.8cqw; bottom: 3.5cqw;
   font-size: 3.7cqw; font-weight: 750; font-stretch: 96%; line-height: 1; white-space: nowrap;
 }
-.wc-edition[data-edition]:not([data-edition="basis"]) {
-  padding: 1.5cqw 3.4cqw 1.5cqw 2.6cqw; margin-left: -1cqw;
-  background: var(--ink); color: var(--text);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 1.9cqw) 100%, 0 100%);
-}
 .wc-number {
+  position: absolute; z-index: 3; right: 4.8cqw; bottom: 3.7cqw;
   font-size: 3.5cqw; font-weight: 650; font-stretch: 88%; line-height: 1; white-space: nowrap;
   font-variant-numeric: tabular-nums; letter-spacing: .02em;
 }
@@ -178,61 +186,60 @@
   transition: opacity .4s;
 }
 
-/* ───────── Bronze: matt, kein Glanz ───────── */
-.wc-card[data-rarity="bronze"] { --text: #f6e9dc; --text-soft: rgba(246, 233, 220, .8); --glare: .14; --tilt: .75; }
+
+/* ═════════ Rang: Rand, Abzeichen, Glanz ═════════ */
+
+/* Bronze: matt */
+.wc-card[data-rarity="bronze"] { --glare: .14; --tilt: .75; }
 .wc-card[data-rarity="bronze"] .wc-fx {
-  background: repeating-linear-gradient(115deg, rgba(0, 0, 0, .05) 0 .3cqw, rgba(255, 255, 255, .03) .3cqw .7cqw);
+  background: repeating-linear-gradient(115deg, rgba(0, 0, 0, .07) 0 .3cqw, rgba(255, 255, 255, .04) .3cqw .7cqw);
 }
 
-/* ───────── Silber: gebürstetes Metall ───────── */
+/* Silber: gebürstetes Metall */
 .wc-card[data-rarity="silber"] {
   --edge: linear-gradient(140deg, #f4f6f8, #6c737b 45%, #dfe3e7);
-  --plate: linear-gradient(100deg, #a3a9b0, #d9dde1 26%, #959ba3 52%, #cdd2d7 76%, #8a9098);
-  --accent: #b9c2cc; --glare: .34; --tilt: .85;
-  --head: #171b21;
+  --metal: linear-gradient(100deg, #a3a9b0, #eef1f4 30%, #959ba3 60%, #d5d9de);
+  --metal-ink: #171b21; --glare: .34; --tilt: .85;
 }
 .wc-card[data-rarity="silber"] .wc-fx {
   background:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, .16) 0 .12cqw, rgba(0, 0, 0, .05) .12cqw .3cqw, rgba(255, 255, 255, 0) .3cqw .55cqw),
-    linear-gradient(100deg, transparent calc(var(--px) - 26%), rgba(255, 255, 255, .5) var(--px), transparent calc(var(--px) + 26%));
-  opacity: calc(.75 + var(--on) * .25);
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .1) 0 .12cqw, rgba(0, 0, 0, .05) .12cqw .3cqw, rgba(255, 255, 255, 0) .3cqw .55cqw),
+    linear-gradient(100deg, transparent calc(var(--px) - 26%), rgba(255, 255, 255, .3) var(--px), transparent calc(var(--px) + 26%));
+  opacity: calc(.7 + var(--on) * .3);
 }
 
-/* ───────── Gold: glänzend ───────── */
+/* Gold: glänzend */
 .wc-card[data-rarity="gold"] {
   --edge: linear-gradient(140deg, #fff3c4, #8a5c0c 45%, #f5d67c);
-  --plate: linear-gradient(125deg, #a87416, #f4d272 24%, #bd8a22 47%, #ffe9a0 63%, #a36f12 82%, #e6bf58);
-  --accent: #f0c45a; --glow: rgba(240, 196, 90, .16); --glare: .5;
-  --head: #2a1a02;
+  --metal: linear-gradient(125deg, #a87416, #f4d272 28%, #bd8a22 55%, #ffe9a0 78%, #b98420);
+  --metal-ink: #2a1a02; --glow: rgba(240, 196, 90, .16); --glare: .5;
 }
 .wc-card[data-rarity="gold"] .wc-fx {
-  background: linear-gradient(115deg, transparent calc(var(--px) - 22%), rgba(255, 252, 235, .75) var(--px), transparent calc(var(--px) + 22%));
-  mix-blend-mode: soft-light;
+  background: linear-gradient(115deg, transparent calc(var(--px) - 22%), rgba(255, 236, 170, .42) var(--px), transparent calc(var(--px) + 22%));
   opacity: calc(.5 + var(--on) * .5);
 }
 
-/* ───────── Platin: kühles Silberblau, leichter Glanz ───────── */
+/* Platin: kühles Silberblau, doppelter Glanz */
 .wc-card[data-rarity="platin"] {
   --edge: linear-gradient(140deg, #ffffff, #4f8198 45%, #d4eef6);
-  --plate: linear-gradient(130deg, #7eabc0, #e1f4f9 27%, #93bfd1 50%, #eefafd 66%, #6d9db4 86%);
-  --accent: #9fd6ea; --glow: rgba(159, 214, 234, .18); --glare: .55;
-  --head: #0c2431;
+  --metal: linear-gradient(130deg, #7eabc0, #e1f4f9 30%, #93bfd1 55%, #eefafd 76%, #6d9db4);
+  --metal-ink: #0c2431; --glow: rgba(159, 214, 234, .18); --glare: .55;
 }
 .wc-card[data-rarity="platin"] .wc-fx {
   background:
-    linear-gradient(118deg, transparent calc(var(--px) - 30%), rgba(255, 255, 255, .7) var(--px), transparent calc(var(--px) + 30%)),
-    linear-gradient(62deg, transparent calc(var(--py) - 18%), rgba(190, 240, 255, .45) var(--py), transparent calc(var(--py) + 18%));
-  mix-blend-mode: soft-light;
+    linear-gradient(118deg, transparent calc(var(--px) - 30%), rgba(235, 250, 255, .4) var(--px), transparent calc(var(--px) + 30%)),
+    linear-gradient(62deg, transparent calc(var(--py) - 18%), rgba(190, 240, 255, .3) var(--py), transparent calc(var(--py) + 18%));
   opacity: calc(.55 + var(--on) * .45);
 }
 
-/* ───────── Diamant: Glitzerpartikel im Rahmen ───────── */
+/* Diamant: Glitzerpartikel */
 .wc-card[data-rarity="diamant"] {
   --edge: linear-gradient(140deg, #d6e8ff, #0f2c7c 45%, #8fbcff);
-  --plate: linear-gradient(140deg, #14348f, #2c68e0 34%, #5d9bff 52%, #1d47b4 74%, #102a78);
-  --accent: #6fa8ff; --glow: rgba(74, 134, 255, .3); --glare: .6;
+  --metal: linear-gradient(140deg, #14348f, #2c68e0 40%, #5d9bff 60%, #1d47b4);
+  --metal-ink: #fff; --glow: rgba(74, 134, 255, .3); --glare: .6;
 }
-.wc-card[data-rarity="diamant"] .wc-fx {
+.wc-card[data-rarity="diamant"] .wc-fx,
+.wc-card[data-rarity="ssl"] .wc-body::after {
   background:
     radial-gradient(circle at 22% 31%, #fff 0 .3cqw, transparent .46cqw) 0 0 / 7.3cqw 9.1cqw,
     radial-gradient(circle at 71% 64%, #fff 0 .22cqw, transparent .36cqw) 0 0 / 5.3cqw 6.7cqw,
@@ -254,105 +261,408 @@
   mix-blend-mode: screen;
 }
 
-/* ───────── Holo für Champion und Grand Champion ─────────
+/* Holo für Champion, Grand Champion und Supersonic Legend:
    Regenbogen, der nur auf den Linien eines Gradnetzes (Längen- und Breitenkreise) sichtbar wird.
    Über dem Foto bleibt die Bildmitte frei, damit das Gesicht nicht überdeckt wird. */
-.wc-card[data-rarity="champion"] .wc-fx,
-.wc-card[data-rarity="grandchampion"] .wc-fx,
-.wc-card[data-rarity="champion"] .wc-foil,
-.wc-card[data-rarity="grandchampion"] .wc-foil {
-  --pole: calc(50% + var(--mx) * 14%) 118%;
-  background:
-    repeating-linear-gradient(115deg,
-      #ff5d7a 0%, #ffb24d 8%, #fff36b 16%, #5dff9b 24%, #4dd9ff 32%, #7a7bff 40%, #e36bff 48%, #ff5d7a 56%)
-    calc(50% + var(--mx) * 60%) calc(50% + var(--my) * 60%) / 260% 260%;
-  -webkit-mask-image:
-    repeating-radial-gradient(ellipse 130% 78% at var(--pole), #000 0 .34cqw, transparent .34cqw 3cqw),
-    repeating-conic-gradient(from 0deg at var(--pole), #000 0 .34deg, transparent .34deg 5deg);
-          mask-image:
-    repeating-radial-gradient(ellipse 130% 78% at var(--pole), #000 0 .34cqw, transparent .34cqw 3cqw),
-    repeating-conic-gradient(from 0deg at var(--pole), #000 0 .34deg, transparent .34deg 5deg);
-  mix-blend-mode: screen;
+.wc-card[data-rarity="champion"], .wc-card[data-rarity="grandchampion"], .wc-card[data-rarity="ssl"] {
+  --holo: repeating-linear-gradient(115deg, #ff5d7a 0%, #ffb24d 8%, #fff36b 16%, #5dff9b 24%, #4dd9ff 32%, #7a7bff 40%, #e36bff 48%, #ff5d7a 56%);
 }
-.wc-card[data-rarity="champion"] .wc-foil,
-.wc-card[data-rarity="grandchampion"] .wc-foil {
+.wc-card[data-rarity="champion"] .wc-fx, .wc-card[data-rarity="grandchampion"] .wc-fx, .wc-card[data-rarity="ssl"] .wc-fx,
+.wc-card[data-rarity="champion"] .wc-foil, .wc-card[data-rarity="grandchampion"] .wc-foil, .wc-card[data-rarity="ssl"] .wc-foil {
+  --pole: calc(50% + var(--mx) * 14%) 118%;
+  background: var(--holo) calc(50% + var(--mx) * 60%) calc(50% + var(--my) * 60%) / 260% 260%;
   -webkit-mask-image:
-    radial-gradient(ellipse 62% 52% at 50% 34%, transparent 55%, #000 100%),
     repeating-radial-gradient(ellipse 130% 78% at var(--pole), #000 0 .34cqw, transparent .34cqw 3cqw),
     repeating-conic-gradient(from 0deg at var(--pole), #000 0 .34deg, transparent .34deg 5deg);
           mask-image:
-    radial-gradient(ellipse 62% 52% at 50% 34%, transparent 55%, #000 100%),
+    repeating-radial-gradient(ellipse 130% 78% at var(--pole), #000 0 .34cqw, transparent .34cqw 3cqw),
+    repeating-conic-gradient(from 0deg at var(--pole), #000 0 .34deg, transparent .34deg 5deg);
+}
+.wc-card[data-rarity="champion"] .wc-fx, .wc-card[data-rarity="grandchampion"] .wc-fx, .wc-card[data-rarity="ssl"] .wc-fx { mix-blend-mode: var(--fx-blend); }
+.wc-card[data-rarity="champion"] .wc-foil, .wc-card[data-rarity="grandchampion"] .wc-foil, .wc-card[data-rarity="ssl"] .wc-foil {
+  mix-blend-mode: screen;
+  -webkit-mask-image:
+    radial-gradient(var(--foil-clear), transparent 55%, #000 100%),
+    repeating-radial-gradient(ellipse 130% 78% at var(--pole), #000 0 .34cqw, transparent .34cqw 3cqw),
+    repeating-conic-gradient(from 0deg at var(--pole), #000 0 .34deg, transparent .34deg 5deg);
+          mask-image:
+    radial-gradient(var(--foil-clear), transparent 55%, #000 100%),
     repeating-radial-gradient(ellipse 130% 78% at var(--pole), #000 0 .34cqw, transparent .34cqw 3cqw),
     repeating-conic-gradient(from 0deg at var(--pole), #000 0 .34deg, transparent .34deg 5deg);
   -webkit-mask-composite: source-in, source-over;
           mask-composite: intersect, add;
 }
-.wc-card[data-rarity="champion"] .wc-head, .wc-card[data-rarity="champion"] .wc-foot { text-shadow: 0 0 .5cqw #1c0a4a, 0 0 1.4cqw #1c0a4a, 0 0 2.2cqw #1c0a4a; }
-.wc-card[data-rarity="grandchampion"] .wc-head, .wc-card[data-rarity="grandchampion"] .wc-foot { text-shadow: 0 0 .5cqw #2a050d, 0 0 1.4cqw #2a050d, 0 0 2.2cqw #2a050d; }
-.wc-card[data-rarity="grandchampion"] .wc-edition { text-shadow: none; }
 
-/* ───────── Champion: Regenbogen-Holo, wandert beim Kippen ───────── */
+/* Champion: Holo, das beim Kippen wandert */
 .wc-card[data-rarity="champion"] {
   --edge: linear-gradient(140deg, #f0dcff, #2a0f66 42%, #c59bff 70%, #7fe3ff);
-  --plate: linear-gradient(150deg, #2b1168, #5a27c8 40%, #7a3df0 58%, #3a178c 82%);
-  --accent: #b78cff; --glow: rgba(140, 86, 255, .42); --glare: .7;
+  --metal: linear-gradient(150deg, #2b1168, #6a2fe0 45%, #8a52ff 62%, #3a178c);
+  --metal-ink: #fff; --glow: rgba(140, 86, 255, .42); --glare: .7;
 }
 .wc-card[data-rarity="champion"] .wc-fx { opacity: calc(.5 + var(--on) * .4); }
 .wc-card[data-rarity="champion"] .wc-foil { opacity: calc(.12 + var(--on) * .4); }
 
-/* ───────── Grand Champion: animierter Holo-Rahmen, leuchtendes Bild ───────── */
+/* Grand Champion: umlaufender Lichtrand, Lichtstreif über dem Bild */
 .wc-card[data-rarity="grandchampion"] {
-  --edge: #1a0308;
-  --plate: linear-gradient(155deg, #2a050d, #8f1027 36%, #d21d3c 54%, #5c0a1a 78%, #1c0409);
-  --accent: #ff5a6e; --glow: rgba(255, 70, 96, .55); --glare: .8;
-  --text: #fff6e2;
+  --edge: #1a0308; --rim: 1.3cqw;
+  --metal: linear-gradient(155deg, #5c0a1a, #d21d3c 45%, #ff5a6e 60%, #8f1027);
+  --metal-ink: #fff6e2; --glow: rgba(255, 70, 96, .5); --glare: .8;
+  --spin: conic-gradient(#ffd76a, #fff8d8, #ff4d6a, #ff9a3d, #ffe58a, #ff3d8b, #8a6bff, #4de1ff, #ffd76a);
+  --sweep: rgba(255, 244, 214, .3);
 }
+.wc-card[data-rarity="grandchampion"] .wc-fx { opacity: calc(.5 + var(--on) * .4); }
+.wc-card[data-rarity="grandchampion"] .wc-foil { opacity: calc(.18 + var(--on) * .45); }
+
+/* Supersonic Legend: Perlmutt, umlaufender Lichtrand, Funkeln */
+.wc-card[data-rarity="ssl"] {
+  --edge: #f6efff; --rim: 1.5cqw;
+  --metal: linear-gradient(120deg, #ffffff, #ffd0f2 26%, #c8ecff 52%, #ffffff 74%, #e6d0ff);
+  --metal-ink: #3a1150; --glow: rgba(236, 170, 255, .62); --glare: .9;
+  --holo: repeating-linear-gradient(115deg, #ffffff 0%, #ffc4ec 9%, #fff3c4 18%, #c4ffe4 27%, #c2ecff 36%, #d9ccff 45%, #ffffff 56%);
+  --spin: conic-gradient(#ffffff, #ff9fe0, #ffffff, #8fdcff, #ffffff, #c9a6ff, #fff0b8, #ffffff);
+  --sweep: rgba(255, 255, 255, .42);
+}
+.wc-card[data-rarity="ssl"] .wc-fx { opacity: calc(.6 + var(--on) * .4); }
+/* Funkeln auf der Kartenfläche: liegt über Fläche und Muster, unter dem Bildfenster */
+.wc-card[data-rarity="ssl"] .wc-body::after { content: ""; position: absolute; inset: var(--rim); z-index: 1; border-radius: calc(4.6cqw - var(--rim)); pointer-events: none; }
+.wc-card[data-rarity="ssl"] .wc-foil { opacity: calc(.12 + var(--on) * .46); }
+
 .wc-card[data-rarity="grandchampion"] .wc-body::before,
-.wc-card[data-rarity="grandchampion"] .wc-window::before {
+.wc-card[data-rarity="ssl"] .wc-body::before {
   content: ""; position: absolute; left: 50%; top: 50%; width: 180%; aspect-ratio: 1;
-  background: conic-gradient(#ffd76a, #fff8d8, #ff4d6a, #ff9a3d, #ffe58a, #ff3d8b, #8a6bff, #4de1ff, #ffd76a);
+  background: var(--spin);
   animation: wc-spin 5s linear infinite;
 }
-.wc-card[data-rarity="grandchampion"] .wc-plate { inset: 1cqw; border-radius: 3.7cqw; }
-.wc-card[data-rarity="grandchampion"] .wc-fx { inset: 1cqw; border-radius: 3.7cqw; opacity: calc(.5 + var(--on) * .4); }
-.wc-card[data-rarity="grandchampion"] .wc-view { inset: .75cqw; }
-.wc-card[data-rarity="grandchampion"] .wc-foil { opacity: calc(.18 + var(--on) * .45); }
-.wc-card[data-rarity="grandchampion"] .wc-photo { filter: contrast(1.12) saturate(1.2) brightness(1.08); }
-.wc-card[data-rarity="grandchampion"] .wc-grade::after {
-  content: ""; position: absolute; inset: 0;
-  background:
-    radial-gradient(60% 40% at 50% 0%, rgba(255, 222, 140, .5), transparent 72%),
-    linear-gradient(105deg, transparent 38%, rgba(255, 244, 214, .3) 50%, transparent 62%) 0 0 / 300% 100%;
+.wc-card[data-rarity="ssl"] .wc-body::before { animation-duration: 3.6s; }
+.wc-card[data-rarity="grandchampion"] .wc-view::after,
+.wc-card[data-rarity="ssl"] .wc-view::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, var(--sweep) 50%, transparent 62%) 0 0 / 300% 100%;
   mix-blend-mode: screen;
   animation: wc-sweep 4.5s ease-in-out infinite;
 }
-.wc-card[data-rarity="grandchampion"] .wc-tag,
-.wc-card[data-rarity="champion"] .wc-tag,
-.wc-card[data-rarity="gold"] .wc-tag {
-  background: var(--tag-fill); -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent; color: transparent;
-  text-shadow: none; filter: drop-shadow(0 .5cqw 1.2cqw rgba(0, 0, 0, .6));
-}
-.wc-card[data-rarity="gold"] { --tag-fill: linear-gradient(180deg, #fff6d0 20%, #f0c45a 62%, #c8922a); }
-.wc-card[data-rarity="champion"] { --tag-fill: linear-gradient(180deg, #ffffff 25%, #d9c2ff 65%, #a98bff); }
-.wc-card[data-rarity="grandchampion"] { --tag-fill: linear-gradient(180deg, #fffdf2 18%, #ffe08a 58%, #ffb347 82%, #ff7a5a); }
-.wc-card[data-rarity="grandchampion"] .wc-edition[data-edition]:not([data-edition="basis"]) {
-  background: linear-gradient(100deg, #ffe7a0, #f3b948); color: #2a1202;
-}
-
-/* Schrift auf hellem Metall dunkel und wie eingraviert */
-.wc-card[data-rarity="silber"] .wc-head, .wc-card[data-rarity="silber"] .wc-foot,
-.wc-card[data-rarity="gold"] .wc-head, .wc-card[data-rarity="gold"] .wc-foot,
-.wc-card[data-rarity="platin"] .wc-head, .wc-card[data-rarity="platin"] .wc-foot {
-  color: var(--head); text-shadow: 0 .14cqw 0 rgba(255, 255, 255, .4);
-}
+.wc-card[data-rarity="grandchampion"] .wc-photo, .wc-card[data-rarity="ssl"] .wc-photo,
+.wc-card[data-rarity="grandchampion"] .wc-view [data-picture-slot], .wc-card[data-rarity="ssl"] .wc-view [data-picture-slot] { filter: contrast(1.12) saturate(1.2) brightness(1.08); }
 
 @keyframes wc-spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
-@keyframes wc-sweep { 0%, 100% { background-position: 0 0, 120% 0; } 50% { background-position: 0 0, -20% 0; } }
+@keyframes wc-sweep { 0%, 100% { background-position: 120% 0; } 50% { background-position: -20% 0; } }
+
+
+/* ═════════ Saisons: Farbpaar und kleine Abwandlungen ═════════
+   --s-a / --s-b  die zwei Farben der Saison
+   --s-k          Zähler, dreht Muster weiter
+   --s-m          0, 1 oder 2, ändert Abstände und Streifenbreiten
+   --s-flip       1 oder -1, spiegelt Schrägen */
+.wc-card[data-season="2026"]    { --s-a: #1f6bff; --s-b: #ff7a1a; --s-k: 0;  --s-m: 0; --s-flip: 1; }
+.wc-card[data-season="2025"]    { --s-a: #00b8a9; --s-b: #ff3d81; --s-k: 1;  --s-m: 1; --s-flip: -1; }
+.wc-card[data-season="2024"]    { --s-a: #8257ff; --s-b: #b8f02a; --s-k: 2;  --s-m: 2; --s-flip: 1; }
+.wc-card[data-season="2022-23"] { --s-a: #00a6ff; --s-b: #ff4033; --s-k: 3;  --s-m: 0; --s-flip: -1; }
+.wc-card[data-season="2021-22"] { --s-a: #4b4bff; --s-b: #ffc400; --s-k: 4;  --s-m: 1; --s-flip: 1; }
+.wc-card[data-season="s8"]      { --s-a: #b5451f; --s-b: #e3bd63; --s-k: 5;  --s-m: 2; --s-flip: -1; }
+.wc-card[data-season="s7"]      { --s-a: #3c3f47; --s-b: #f2c400; --s-k: 6;  --s-m: 0; --s-flip: 1; }
+.wc-card[data-season="s6"]      { --s-a: #2f7fb8; --s-b: #c3ccd6; --s-k: 7;  --s-m: 1; --s-flip: -1; }
+.wc-card[data-season="s5"]      { --s-a: #7b3fa0; --s-b: #e0b84a; --s-k: 8;  --s-m: 2; --s-flip: 1; }
+.wc-card[data-season="s4"]      { --s-a: #0f7f86; --s-b: #e6b85c; --s-k: 9;  --s-m: 0; --s-flip: -1; }
+.wc-card[data-season="s3"]      { --s-a: #2a55a8; --s-b: #d98a3d; --s-k: 10; --s-m: 1; --s-flip: 1; }
+.wc-card[data-season="s2"]      { --s-a: #a3243b; --s-b: #e8c15a; --s-k: 11; --s-m: 2; --s-flip: -1; }
+.wc-card[data-season="s1"]      { --s-a: #1e7a4f; --s-b: #e3b23c; --s-k: 12; --s-m: 0; --s-flip: 1; }
+
+
+/* ═════════ Editionen ═════════ */
+
+/* ───────── Basis: Stadion bei Nacht ─────────
+   Bildfenster in Spielfeldform, Flutlicht in den zwei Saisonfarben, Saisonzahl als Umriss im Bild. */
+.wc-card[data-edition="basis"] .wc-deco {
+  background: repeating-linear-gradient(calc(118deg + var(--s-k) * 11deg), color-mix(in srgb, var(--s-a) 60%, transparent) 0 .35cqw, transparent .35cqw calc(2.6cqw + var(--s-m) * .9cqw));
+  opacity: .45;
+}
+.wc-card[data-edition="basis"] .wc-pitch {
+  background:
+    radial-gradient(circle at 50% 44%, transparent 0 17.6cqw, rgba(255, 255, 255, .13) 17.7cqw 18.1cqw, transparent 18.2cqw),
+    linear-gradient(to bottom, transparent calc(44% - .2cqw), rgba(255, 255, 255, .13) calc(44% - .2cqw) calc(44% + .2cqw), transparent calc(44% + .2cqw)),
+    radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--s-a) 60%, transparent), transparent 70%),
+    linear-gradient(to bottom, #18233a, #0a101c);
+}
+.wc-card[data-edition="basis"] .wc-grade {
+  background:
+    linear-gradient(to top, var(--ink) 0, color-mix(in srgb, var(--ink) 92%, transparent) 17%, transparent 50%),
+    radial-gradient(90% 60% at 0% 0%, color-mix(in srgb, var(--s-a) 46%, transparent), transparent 70%),
+    radial-gradient(70% 50% at 100% 78%, color-mix(in srgb, var(--s-b) 34%, transparent), transparent 70%),
+    radial-gradient(120% 90% at 50% 38%, transparent 55%, rgba(4, 8, 16, .55) 100%);
+}
+.wc-card[data-edition="basis"] .wc-mark {
+  left: 8.6cqw; top: 15.4cqw;
+  font-size: 10.5cqw; font-weight: 900; font-style: italic; font-stretch: 78%;
+  color: transparent; -webkit-text-stroke: .22cqw rgba(255, 255, 255, .5);
+}
+.wc-card[data-edition="basis"] .wc-origin, .wc-card[data-edition="basis"] .wc-edition, .wc-card[data-edition="basis"] .wc-number {
+  text-shadow: 0 0 .6cqw var(--s-ink), 0 0 1.6cqw var(--s-ink);
+}
+.wc-card[data-edition="basis"][data-rarity="grandchampion"] .wc-window::before,
+.wc-card[data-edition="basis"][data-rarity="ssl"] .wc-window::before,
+.wc-card[data-edition="rookie"][data-rarity="grandchampion"] .wc-window::before,
+.wc-card[data-edition="rookie"][data-rarity="ssl"] .wc-window::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 180%; aspect-ratio: 1;
+  background: var(--spin);
+  animation: wc-spin 5s linear infinite;
+}
+
+/* ───────── Rookie: Anstoß ─────────
+   Leuchtende Karte in der warmen Saisonfarbe, schräg angeschnittenes Bild, Boost-Streifen an der Schnittkante. */
+.wc-card[data-edition="rookie"] {
+  --plate: linear-gradient(168deg, color-mix(in srgb, var(--s-b) 84%, #fff) 0, var(--s-b) 46%, color-mix(in srgb, var(--s-b) 76%, #000) 100%);
+  --text: #fff; --text-soft: rgba(255, 255, 255, .92);
+  --dark: color-mix(in srgb, var(--s-b) 22%, #120a04);
+  --fx-blend: soft-light;
+  --tag-size: 14.5;
+  /* Höhenversatz der Schnittkante links und rechts */
+  --dl: calc(14cqw * (1 - var(--s-flip)) / 2);
+  --dr: calc(14cqw * (1 + var(--s-flip)) / 2);
+}
+.wc-card[data-edition="rookie"] .wc-window {
+  bottom: 36cqw;
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--dr)), 0 calc(100% - var(--dl)), 0 var(--c));
+}
+.wc-card[data-edition="rookie"] .wc-view {
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--dr)), 0 calc(100% - var(--dl)), 0 var(--c));
+}
+.wc-card[data-edition="rookie"] .wc-deco::before {
+  content: ""; position: absolute; left: calc(3.6cqw - var(--rim)); right: calc(3.6cqw - var(--rim)); top: 12cqw; bottom: calc(31cqw - var(--rim));
+  background: linear-gradient(to bottom, var(--s-a), color-mix(in srgb, var(--s-a) 70%, #000));
+  clip-path: polygon(
+    0 calc(100% - 4.1cqw - var(--dl)), 100% calc(100% - 4.1cqw - var(--dr)), 100% calc(100% - 1.9cqw - var(--dr)), 0 calc(100% - 1.9cqw - var(--dl)),
+    0 calc(100% - 1.1cqw - var(--dl)), 100% calc(100% - 1.1cqw - var(--dr)), 100% calc(100% - .4cqw - var(--dr)), 0 calc(100% - .4cqw - var(--dl)));
+}
+.wc-card[data-edition="rookie"] .wc-pitch {
+  background:
+    repeating-linear-gradient(calc(100deg + var(--s-flip) * 8deg), rgba(255, 255, 255, .06) 0 .5cqw, transparent .5cqw 5cqw),
+    radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--s-b) 55%, transparent), transparent 70%),
+    linear-gradient(to bottom, #241a2e, #0d0b14);
+  --sil: color-mix(in srgb, var(--s-b) 26%, #140f1c);
+}
+.wc-card[data-edition="rookie"] .wc-grade {
+  background:
+    radial-gradient(90% 60% at 100% 0%, color-mix(in srgb, var(--s-b) 44%, transparent), transparent 70%),
+    radial-gradient(80% 50% at 0% 90%, color-mix(in srgb, var(--s-a) 40%, transparent), transparent 70%),
+    radial-gradient(120% 90% at 50% 38%, transparent 55%, rgba(8, 5, 12, .5) 100%);
+}
+.wc-card[data-edition="rookie"] .wc-name { left: 5.6cqw; right: 5.6cqw; bottom: 10.6cqw; }
+/* Weiß mit dunkler Kontur: bleibt auf jeder Saisonfarbe lesbar */
+.wc-card[data-edition="rookie"] .wc-tag { -webkit-text-stroke: .7cqw var(--dark); paint-order: stroke fill; text-shadow: .55cqw .6cqw 0 var(--dark); padding-left: .6cqw; }
+.wc-card[data-edition="rookie"] .wc-team { color: var(--dark); font-weight: 750; }
+.wc-card[data-edition="rookie"] .wc-team::before { background: var(--dark); }
+.wc-card[data-edition="rookie"] .wc-mark {
+  left: calc(50% - 12cqw + var(--s-flip) * 33cqw); width: 24cqw; bottom: 31.4cqw;
+  text-align: center;
+  font-size: 10.5cqw; font-weight: 900; font-style: italic; font-stretch: 80%;
+  color: color-mix(in srgb, var(--s-b) 62%, #000);
+}
+.wc-card[data-edition="rookie"] .wc-origin, .wc-card[data-edition="rookie"] .wc-edition, .wc-card[data-edition="rookie"] .wc-number { color: var(--dark); }
+.wc-card[data-edition="rookie"] .wc-edition { font-weight: 850; }
+
+/* ───────── Coach: Taktiktafel ─────────
+   Dunkle Tafel mit Raster und gezeichnetem Spielzug, das Foto als angeklebter Abzug mit Beschriftung. */
+.wc-card[data-edition="coach"] {
+  --plate: radial-gradient(120% 80% at 30% 0%, color-mix(in srgb, var(--s-a) 20%, #19231f), #0d1412 72%);
+  --text: #f4f1e8; --text-soft: rgba(244, 241, 232, .8);
+  --paper: #f4f1e8;
+  --tag-size: 13.5; --tag-max: 112;
+}
+.wc-card[data-edition="coach"] .wc-deco {
+  background:
+    repeating-linear-gradient(0deg, rgba(244, 241, 232, .075) 0 .14cqw, transparent .14cqw calc(4.6cqw + var(--s-m) * .5cqw)),
+    repeating-linear-gradient(90deg, rgba(244, 241, 232, .075) 0 .14cqw, transparent .14cqw calc(4.6cqw + var(--s-m) * .5cqw));
+}
+.wc-card[data-edition="coach"] .wc-deco::after {
+  content: ""; position: absolute; left: 5cqw; right: 5cqw; top: 87cqw; height: 44cqw;
+  background: var(--s-b); opacity: .36;
+  transform: scaleX(var(--s-flip));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 176 92' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='26' cy='64' r='7'/%3E%3Ccircle cx='80' cy='26' r='7'/%3E%3Ccircle cx='128' cy='62' r='7'/%3E%3Cpath d='M52 78l10 10M62 78l-10 10M150 14l10 10M160 14l-10 10M100 70l10 10M110 70l-10 10'/%3E%3Cpath d='M33 58Q48 36 70 30' stroke-dasharray='5 5'/%3E%3Cpath d='M63 27l8 3-5 7'/%3E%3Cpath d='M88 28Q112 24 141 22' stroke-dasharray='5 5'/%3E%3Cpath d='M134 17l8 5-8 5'/%3E%3Cpath d='M124 55Q118 40 100 32'/%3E%3Cpath d='M103 40l-4-9 9-1'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 176 92' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='26' cy='64' r='7'/%3E%3Ccircle cx='80' cy='26' r='7'/%3E%3Ccircle cx='128' cy='62' r='7'/%3E%3Cpath d='M52 78l10 10M62 78l-10 10M150 14l10 10M160 14l-10 10M100 70l10 10M110 70l-10 10'/%3E%3Cpath d='M33 58Q48 36 70 30' stroke-dasharray='5 5'/%3E%3Cpath d='M63 27l8 3-5 7'/%3E%3Cpath d='M88 28Q112 24 141 22' stroke-dasharray='5 5'/%3E%3Cpath d='M134 17l8 5-8 5'/%3E%3Cpath d='M124 55Q118 40 100 32'/%3E%3Cpath d='M103 40l-4-9 9-1'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.wc-card[data-edition="coach"] .wc-window {
+  left: 9cqw; right: 9cqw; top: 14cqw; bottom: 50cqw;
+  clip-path: none; background: var(--paper); border-radius: .9cqw;
+  transform: rotate(calc(var(--s-flip) * -1.6deg));
+  box-shadow: 0 1.2cqw 2.6cqw rgba(0, 0, 0, .55);
+}
+.wc-card[data-edition="coach"] .wc-window::after {
+  content: ""; position: absolute; left: 50%; top: -2.6cqw; width: 18cqw; height: 5.2cqw;
+  transform: translateX(-50%) rotate(calc(var(--s-flip) * 2.4deg));
+  background: color-mix(in srgb, var(--s-b) 78%, transparent);
+  box-shadow: 0 .2cqw .5cqw rgba(0, 0, 0, .25);
+}
+.wc-card[data-edition="coach"] .wc-view { inset: 1.7cqw 1.7cqw 8.6cqw; clip-path: none; border-radius: .3cqw; }
+.wc-card[data-edition="coach"] .wc-pitch {
+  background: radial-gradient(120% 80% at 50% 0%, #4a5560, #1c2227 75%);
+  --sil: #12171b;
+}
+.wc-card[data-edition="coach"] .wc-grade { background: radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(8, 10, 12, .4) 100%); }
+/* Beschriftung auf dem weißen Rand des Abzugs */
+.wc-card[data-edition="coach"] .wc-edition {
+  left: 11.6cqw; bottom: 52.2cqw;
+  color: #1b2320; font-size: 4.3cqw; font-weight: 700; font-style: italic; font-stretch: 86%;
+  transform: translateY(calc(var(--s-flip) * .95cqw)) rotate(calc(var(--s-flip) * -1.6deg));
+}
+.wc-card[data-edition="coach"] .wc-mark { display: none; }
+.wc-card[data-edition="coach"] .wc-name { left: 9cqw; right: 9cqw; bottom: 19cqw; gap: 1.8cqw; }
+.wc-card[data-edition="coach"] .wc-tag { font-style: normal; font-weight: 800; letter-spacing: 0; margin-left: 0; text-shadow: 0 .3cqw 1cqw rgba(0, 0, 0, .6); }
+.wc-card[data-edition="coach"] .wc-team::before { transform: none; height: .5cqw; }
+.wc-card[data-edition="coach"] .wc-number { right: 9cqw; left: auto; bottom: 6.4cqw; }
+.wc-card[data-edition="coach"] .wc-origin { right: 5cqw; }
+
+/* ───────── Weltmeister: Medaille ─────────
+   Foto bis an den Rand, goldene Linie, Medaillenband in den Saisonfarben mit einem Stern je Spieler im Team. */
+.wc-card[data-edition="weltmeister"] {
+  --plate: #090b10;
+  --text: #fff7e0; --text-soft: rgba(255, 247, 224, .82);
+  --gold: #f0c45a;
+  /* Dunkler Sockel unter dem Namen, in der kühlen Saisonfarbe getönt */
+  --deep: color-mix(in srgb, var(--s-a) 30%, #06070b);
+  --foil-clear: ellipse 78% 70% at 50% 50%;
+  --tag-size: 15.5;
+  --w1: calc(20% + var(--s-m) * 6%);
+  --w2: calc(var(--w1) + 7%);
+  --rib-h: 47cqw;
+}
+.wc-card[data-edition="weltmeister"][data-mode="2v2"] { --rib-h: 40cqw; }
+.wc-card[data-edition="weltmeister"][data-mode="1v1"] { --rib-h: 33cqw; }
+.wc-card[data-edition="weltmeister"] .wc-window {
+  left: var(--rim); right: var(--rim); top: var(--rim); bottom: var(--rim);
+  clip-path: none; background: var(--plate); border-radius: calc(4.6cqw - var(--rim)); overflow: hidden;
+}
+.wc-card[data-edition="weltmeister"] .wc-view { inset: 0; clip-path: none; }
+.wc-card[data-edition="weltmeister"] .wc-pitch {
+  background:
+    radial-gradient(90% 55% at 50% 0%, rgba(240, 196, 90, .5), transparent 70%),
+    radial-gradient(70% 40% at 50% 100%, color-mix(in srgb, var(--s-a) 40%, transparent), transparent 70%),
+    linear-gradient(to bottom, #1c1a14, #07080b);
+  --sil: #0c0d11;
+}
+.wc-card[data-edition="weltmeister"] .wc-photo { filter: contrast(1.1) saturate(1.12); }
+.wc-card[data-edition="weltmeister"] .wc-grade {
+  background:
+    radial-gradient(70% 30% at calc(50% + var(--s-flip) * 50%) 100%, color-mix(in srgb, var(--s-b) 50%, transparent), transparent 75%),
+    linear-gradient(to top, var(--deep) 0, color-mix(in srgb, var(--deep) 95%, transparent) 21%, color-mix(in srgb, var(--deep) 60%, transparent) 37%, transparent 56%),
+    linear-gradient(to bottom, rgba(7, 9, 13, .5), transparent 22%),
+    radial-gradient(80% 45% at 50% 0%, rgba(255, 214, 120, .26), transparent 70%);
+}
+.wc-card[data-edition="weltmeister"] .wc-deco { z-index: 3; }
+.wc-card[data-edition="weltmeister"] .wc-deco::before {
+  content: ""; position: absolute; inset: 2.4cqw; border: .3cqw solid var(--gold); border-radius: 2.2cqw; opacity: .8;
+}
+.wc-card[data-edition="weltmeister"] .wc-deco::after {
+  content: ""; position: absolute; left: 6.4cqw; top: 0; width: 15cqw; height: var(--rib-h);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 6.5cqw), 0 100%);
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, .3), transparent 10%, transparent 78%, rgba(0, 0, 0, .28)),
+    linear-gradient(90deg, var(--s-a) 0 var(--w1), #fff var(--w1) var(--w2), var(--s-b) var(--w2) calc(100% - var(--w2)), #fff calc(100% - var(--w2)) calc(100% - var(--w1)), var(--s-a) calc(100% - var(--w1)));
+}
+.wc-card[data-edition="weltmeister"] .wc-mark {
+  left: calc(var(--rim) + 6.4cqw); width: 15cqw; top: 4.6cqw; text-align: center;
+  font-size: 5.6cqw; font-weight: 900; font-stretch: 62%; color: #fff;
+  text-shadow: 0 0 .3cqw #000, 0 0 .5cqw rgba(0, 0, 0, .9), 0 .2cqw 1.2cqw rgba(0, 0, 0, .6);
+}
+.wc-card[data-edition="weltmeister"] .wc-stars {
+  position: absolute; z-index: 3; left: calc(var(--rim) + 6.4cqw); width: 15cqw; top: 11.6cqw;
+  display: flex; flex-direction: column; align-items: center; gap: 1cqw;
+  filter: drop-shadow(0 0 .22cqw rgba(0, 0, 0, .9)) drop-shadow(0 .2cqw .5cqw rgba(0, 0, 0, .7));
+}
+.wc-stars i {
+  display: block; width: 6.4cqw; aspect-ratio: 1; background: #fff;
+  clip-path: polygon(50% 2%, 61% 36%, 97% 36%, 68% 57%, 79% 92%, 50% 71%, 21% 92%, 32% 57%, 3% 36%, 39% 36%);
+}
+.wc-card[data-edition="weltmeister"] .wc-rarity { left: auto; right: 6.2cqw; top: 6.2cqw; }
+.wc-card[data-edition="weltmeister"] .wc-origin { right: auto; top: auto; left: 7cqw; bottom: 5.8cqw; height: 5cqw; }
+.wc-card[data-edition="weltmeister"] .wc-number { right: 7cqw; bottom: 6.5cqw; color: var(--gold); }
+.wc-card[data-edition="weltmeister"] .wc-edition {
+  left: 8cqw; right: 8cqw; bottom: 38.6cqw;
+  display: flex; align-items: center; gap: 2.4cqw;
+  font-size: 4cqw; font-weight: 750; font-stretch: 118%; letter-spacing: .04em; color: var(--gold);
+}
+.wc-card[data-edition="weltmeister"] .wc-edition::before, .wc-card[data-edition="weltmeister"] .wc-edition::after {
+  content: ""; flex: 1; height: .28cqw; background: var(--gold); opacity: .8;
+}
+.wc-card[data-edition="weltmeister"] .wc-name { left: 7cqw; right: 7cqw; bottom: 15.4cqw; align-items: center; gap: 2cqw; }
+.wc-card[data-edition="weltmeister"] .wc-tag {
+  align-self: center; margin: 0; padding: 0 1.2cqw;
+  background: linear-gradient(180deg, #fffdf2 16%, #ffe08a 52%, #e7ab3c 80%, #fbe19a);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  text-shadow: none; filter: drop-shadow(0 .5cqw 1.2cqw rgba(0, 0, 0, .65));
+}
+.wc-card[data-edition="weltmeister"] .wc-team::before { display: none; }
+
+/* ───────── Legende: Ruhmeshalle ─────────
+   Heller Karton mit feinen Linien wie auf einer Urkunde, Bild im Bogen, einfarbig in der Tinte der Season, Siegel mit der Season. */
+.wc-card[data-edition="legende"] {
+  --paper: #efe6d0;
+  --ink2: color-mix(in srgb, var(--s-a) 60%, #0b0a08);
+  --gold: color-mix(in srgb, var(--s-b) 72%, #7a5413);
+  --plate: radial-gradient(130% 90% at 50% 0%, #f8f1e1, var(--paper) 60%, #e0d3b3);
+  --text: var(--ink2); --text-soft: color-mix(in srgb, var(--ink2) 82%, transparent);
+  --fx-blend: multiply;
+  /* Statt Regenbogen eine Goldfolie, passend zum Karton */
+  --holo: repeating-linear-gradient(115deg, #9a6f14 0%, #f3d27a 12%, #7d5a12 24%, #f8e3a0 36%, #b8891f 48%, #9a6f14 56%) !important;
+  --tag-size: 12; --tag-min: 70;
+  --wave: calc(1.25cqw + var(--s-m) * .3cqw);
+}
+.wc-card[data-edition="legende"] .wc-deco {
+  background:
+    repeating-radial-gradient(circle at 0 0, transparent 0 var(--wave), color-mix(in srgb, var(--s-a) 30%, transparent) var(--wave) calc(var(--wave) + .14cqw)),
+    repeating-radial-gradient(circle at 100% 0, transparent 0 var(--wave), color-mix(in srgb, var(--s-a) 30%, transparent) var(--wave) calc(var(--wave) + .14cqw)),
+    repeating-radial-gradient(circle at 50% 100%, transparent 0 var(--wave), color-mix(in srgb, var(--s-a) 30%, transparent) var(--wave) calc(var(--wave) + .14cqw));
+  -webkit-mask-image: radial-gradient(ellipse 70% 62% at 50% 46%, transparent 62%, #000 100%);
+          mask-image: radial-gradient(ellipse 70% 62% at 50% 46%, transparent 62%, #000 100%);
+}
+/* Doppelte Zierlinie: liegt auf der Fläche, nicht in der maskierten Musterschicht */
+.wc-card[data-edition="legende"] .wc-plate::before {
+  content: ""; position: absolute; inset: 1.7cqw; border: .38cqw solid var(--ink2); border-radius: 2.6cqw;
+}
+.wc-card[data-edition="legende"] .wc-plate::after {
+  content: ""; position: absolute; inset: 2.8cqw; border: .16cqw solid var(--gold); border-radius: 1.8cqw;
+}
+.wc-card[data-edition="legende"] .wc-rarity { left: 6.2cqw; top: 6.2cqw; }
+.wc-card[data-edition="legende"] .wc-origin { right: 6.6cqw; top: 6.2cqw; }
+.wc-card[data-edition="legende"] .wc-window {
+  left: 14cqw; right: 14cqw; top: 15.5cqw; bottom: 50cqw;
+  clip-path: none; background: var(--ink2); border-radius: 36cqw 36cqw 1.2cqw 1.2cqw;
+  box-shadow: 0 0 0 .9cqw var(--paper), 0 0 0 1.15cqw var(--gold);
+}
+.wc-card[data-edition="legende"] .wc-view { inset: .7cqw; clip-path: none; border-radius: 35.3cqw 35.3cqw .6cqw .6cqw; }
+.wc-card[data-edition="legende"] .wc-pitch {
+  background: radial-gradient(ellipse at 50% 30%, #f6eedb, #cfc09a);
+  --sil: color-mix(in srgb, var(--ink2) 78%, #cfc09a);
+}
+.wc-card[data-edition="legende"] .wc-photo,
+.wc-card[data-edition="legende"] .wc-view [data-picture-slot] { filter: grayscale(1) contrast(1.2) brightness(1.05); }
+.wc-card[data-edition="legende"] .wc-grade::before { content: ""; position: absolute; inset: 0; background: var(--ink2); mix-blend-mode: lighten; }
+.wc-card[data-edition="legende"] .wc-grade::after { content: ""; position: absolute; inset: 0; background: #f1e7cf; mix-blend-mode: multiply; }
+/* Siegel mit der Season, sitzt auf der Unterkante des Bogens */
+.wc-card[data-edition="legende"] .wc-mark {
+  left: calc(50% - 7cqw); top: 82.4cqw; width: 14cqw; height: 14cqw; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--ink2); color: #f1d58a;
+  font-size: 5.6cqw; font-weight: 800; font-stretch: 90%; line-height: 1;
+  box-shadow: 0 0 0 .55cqw var(--paper), 0 0 0 .85cqw var(--gold), 0 .8cqw 1.6cqw rgba(0, 0, 0, .25);
+}
+.wc-card[data-edition="legende"] .wc-edition {
+  left: 8cqw; right: 8cqw; bottom: 35.6cqw; text-align: center;
+  font-size: 3.5cqw; font-weight: 700; font-stretch: 112%; letter-spacing: .08em;
+}
+.wc-card[data-edition="legende"] .wc-edition, .wc-card[data-edition="legende"] .wc-team,
+.wc-card[data-edition="legende"] .wc-number, .wc-card[data-edition="legende"] .wc-region {
+  text-shadow: 0 0 .5cqw var(--paper), 0 0 1.1cqw var(--paper), 0 0 1.8cqw var(--paper);
+}
+.wc-card[data-edition="legende"] .wc-name { left: 9cqw; right: 9cqw; bottom: 17.2cqw; align-items: center; gap: 1.9cqw; }
+.wc-card[data-edition="legende"] .wc-tag {
+  align-self: center; margin: 0; padding: 0; font-style: normal; font-weight: 850; letter-spacing: .01em; text-shadow: none;
+}
+.wc-card[data-edition="legende"] .wc-team::before { display: none; }
+.wc-card[data-edition="legende"] .wc-team { font-weight: 600; }
+.wc-card[data-edition="legende"] .wc-number { left: 0; right: 0; bottom: 6.6cqw; text-align: center; }
+
 
 @media (prefers-reduced-motion: reduce) {
-  .wc-card[data-rarity="grandchampion"] .wc-body::before,
-  .wc-card[data-rarity="grandchampion"] .wc-window::before,
-  .wc-card[data-rarity="grandchampion"] .wc-grade::after { animation: none; }
+  .wc-body::before, .wc-window::before, .wc-view::after { animation: none !important; }
   .wc-body { transition: none; }
 }

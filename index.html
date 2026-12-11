@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>World Cards – Kartenvorschau</title>
-<meta name="claude:search" content="Vorschau der World Cards, Sammelkarten mit E-Sport-Profis in sieben Seltenheiten von Bronze bis Grand Champion. Man kippt die Karten mit Maus oder Finger, wählt eigene Fotos vom Gerät und sieht alle Karten der Saison in einem Raster. Dunkle Seite mit Metall- und Holo-Rahmen, Trading-Card-Galerie.">
+<meta name="claude:search" content="Vorschau der World Cards, Sammelkarten mit E-Sport-Profis in fünf Editionen und acht Rängen von Bronze bis Supersonic Legend. Man tippt eine Karte an, sieht sie groß, kippt sie und fügt ein eigenes Foto vom Gerät ein. Dunkle Seite mit Kartenraster, Trading-Card-Galerie.">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/card.css">
 <style>
@@ -13,125 +13,296 @@
   main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
   h1 { font-size: clamp(30px, 7vw, 52px); font-weight: 900; font-style: italic; font-stretch: 130%; line-height: 1; margin: 12px 0 10px; }
   h2 { font-size: 22px; font-weight: 800; font-stretch: 110%; margin: 56px 0 6px; }
+  h3 { font-size: 16px; font-weight: 750; margin: 28px 0 0; color: #c9d1dc; }
   p { margin: 0; max-width: 62ch; line-height: 1.5; color: #aab4c3; font-size: 16px; }
-  code { font-family: inherit; font-weight: 700; color: #e9edf3; }
-  .hero { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 36px 28px; margin-top: 28px; }
-  .hero figure { margin: 0; display: flex; flex-direction: column; gap: 14px; }
-  .hero figcaption { font-size: 14px; color: #8c97a8; line-height: 1.4; }
-  .hero figcaption b { color: #e9edf3; font-weight: 750; }
-  .all { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; margin-top: 20px; }
+  a { color: #9cc3ff; }
+
+  .steps { list-style: none; counter-reset: step; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; max-width: 62ch; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; font-size: 17px; line-height: 1.4; color: #e9edf3; }
+  .steps li::before { content: counter(step); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #e9edf3; color: #0a0f18; font-weight: 900; }
+  .steps li span { padding-top: 5px; }
+
+  .grid { display: grid; gap: 30px 24px; margin-top: 22px; }
+  .grid.big { grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); }
+  .grid.mid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 16px; }
+  .grid.all { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 12px; }
+  .slot { margin: 0; display: flex; flex-direction: column; gap: 12px; cursor: pointer; border-radius: 12px; }
+  .slot[hidden] { display: none; }
+  .slot:focus-visible { outline: 3px solid #6fa8ff; outline-offset: 6px; }
+  .slot figcaption { font-size: 14px; color: #8c97a8; line-height: 1.4; }
+  .slot figcaption b { color: #e9edf3; font-weight: 750; }
+  .grid.all .slot { content-visibility: auto; contain-intrinsic-size: auto 150px; }
+  /* Im großen Raster stehen die umlaufenden Lichtränder still, das schont das Handy */
+  .calm .wc-body::before, .calm .wc-window::before, .calm .wc-view::after { animation: none; }
+  /* Karte ohne Foto: Hinweis im Bildfenster */
+  .slot .wc-card:not(.has-photo) .wc-view::before {
+    content: "Foto einfügen"; position: absolute; left: 50%; top: 57%; transform: translate(-50%, -50%); z-index: 1;
+    padding: 1.6cqw 3.4cqw; border-radius: 99cqw; white-space: nowrap;
+    background: rgba(10, 15, 24, .62); color: #fff; font-size: 4.4cqw; font-weight: 750; font-style: normal;
+    box-shadow: 0 0 0 .25cqw rgba(255, 255, 255, .5);
+  }
+
   .btn { font: inherit; font-weight: 750; font-size: 16px; padding: 12px 18px; min-height: 44px; border-radius: 10px; border: 1px solid #3a4658; background: #131b2a; color: #e9edf3; cursor: pointer; }
   .btn.main { background: #e9edf3; color: #0a0f18; border-color: #e9edf3; }
-  .btn.quiet { background: none; border-color: transparent; color: #aab4c3; text-decoration: underline; padding-inline: 4px; }
-  .btn:focus-visible { outline: 3px solid #6fa8ff; outline-offset: 2px; }
+  .btn.quiet { background: none; border-color: transparent; color: #aab4c3; text-decoration: underline; padding-inline: 6px; }
+  .btn[aria-pressed="true"] { background: #e9edf3; color: #0a0f18; border-color: #e9edf3; }
+  .btn:focus-visible, a:focus-visible { outline: 3px solid #6fa8ff; outline-offset: 2px; }
+  .btn:disabled { opacity: .4; cursor: default; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
   .status { margin-top: 14px; color: #e9edf3; font-weight: 650; }
-  .report { margin-top: 8px; font-size: 14px; }
-  .report p { font-size: 14px; margin-top: 6px; }
+  .note { margin-top: 8px; font-size: 14px; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Große Ansicht einer Karte */
+  .sheet { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(4, 7, 12, .95); padding: 12px; overflow-y: auto; overscroll-behavior: contain; }
+  .sheet[hidden] { display: none; }
+  .sheet-box { width: min(100%, 440px); display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 8px 0 18px; text-align: center; }
+  .sheet-top { align-self: stretch; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .sheet-top .pos { font-size: 14px; color: #8c97a8; font-variant-numeric: tabular-nums; }
+  .sheet-card { width: min(84vw, 380px, calc((100dvh - 330px) * 5 / 7)); min-width: 200px; }
+  .sheet h2 { margin: 2px 0 0; font-size: 20px; }
+  .sheet p { font-size: 15px; max-width: 40ch; }
+  .sheet .row { margin-top: 0; justify-content: center; }
+  .sheet .nav { align-self: stretch; display: flex; justify-content: space-between; }
+  .drag .sheet-card { outline: 3px dashed #6fa8ff; outline-offset: 8px; border-radius: 16px; }
 </style>
 </head>
 <body>
 <main>
   <h1>World Cards</h1>
-  <p>Kartenvorschau der Saison 2026. Karte mit Maus oder Finger bewegen, dann wandert das Licht. Je seltener die Karte, desto stärker der Effekt.</p>
+  <p>Kartenvorschau. Jede Edition hat ihr eigenes Design, und jede Saison sieht ein bisschen anders aus. Tippe auf eine Karte, dann siehst du sie groß und kannst sie kippen.</p>
   <div class="row" id="gyro-row" hidden>
     <button class="btn" id="gyro" type="button">Karten mit dem Handy neigen</button>
   </div>
-  <p class="report" id="gyro-note" role="status"></p>
+  <p class="note" id="gyro-note" role="status"></p>
 
-  <h2>Deine Fotos</h2>
-  <p>Wähle einen Ordner oder mehrere Fotos von diesem Gerät. Jedes Foto landet auf der passenden Karte, wenn im Dateinamen der Gamertag oder die Kartennummer steht, zum Beispiel <code>zen.jpg</code> oder <code>eu-007.jpg</code>. Die Fotos bleiben nur in diesem Browser gespeichert und werden nirgends hochgeladen.</p>
+  <h2>So kommt ein Foto auf die Karte</h2>
+  <ol class="steps">
+    <li><span>Tippe auf eine Karte.</span></li>
+    <li><span>Tippe auf „Foto wählen“ und such ein Bild auf deinem Handy oder PC aus.</span></li>
+    <li><span>Fertig. Das Foto bleibt auf diesem Gerät gespeichert.</span></li>
+  </ol>
+  <p class="note">Ein Foto reicht für alle Karten desselben Spielers. Deine Fotos werden nirgends hochgeladen.</p>
+  <p class="status" id="photo-status" role="status"></p>
   <div class="row">
-    <button class="btn main" id="pick-folder" type="button" hidden>Ordner wählen</button>
-    <button class="btn main" id="pick-files" type="button">Fotos wählen</button>
     <button class="btn quiet" id="clear" type="button" hidden>Alle Fotos entfernen</button>
   </div>
-  <input class="visually-hidden" id="in-folder" type="file" webkitdirectory multiple tabindex="-1" aria-hidden="true">
-  <input class="visually-hidden" id="in-files" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
-  <p class="status" id="photo-status" role="status"></p>
-  <div class="report" id="photo-report"></div>
 
-  <h2>Die sieben Seltenheiten</h2>
-  <div class="hero" id="hero"></div>
+  <h2>Fünf Editionen, fünf Designs</h2>
+  <p>Die Edition bestimmt, wie eine Karte aufgebaut ist.</p>
+  <div class="grid big" id="editionen"></div>
 
-  <h2>Alle Karten der Saison</h2>
+  <h2>Jede Saison sieht anders aus</h2>
+  <p>Dieselbe Edition bekommt in jeder Saison andere Farben und kleine Abwandlungen.</p>
+  <h3>Weltmeister von 2021–22 bis 2026</h3>
+  <div class="grid mid" id="saison-wm"></div>
+  <h3>Legenden von Season 1 bis Season 8</h3>
+  <div class="grid mid" id="saison-leg"></div>
+
+  <h2>Acht Ränge</h2>
+  <p>Von Bronze bis Supersonic Legend. Den Rang erkennst du am Rand, am Abzeichen mit den Strichen und am Glanz beim Kippen.</p>
+  <div class="grid mid" id="raenge"></div>
+
+  <h2>Alle Karten</h2>
   <p id="count"></p>
-  <div class="all" id="all"></div>
+  <div class="row" id="filter" role="group" aria-label="Edition wählen"></div>
+  <div class="grid all calm" id="all"></div>
 </main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+  <div class="sheet-box">
+    <div class="sheet-top">
+      <span class="pos" id="sheet-pos"></span>
+      <button class="btn" id="sheet-close" type="button">Schließen</button>
+    </div>
+    <div class="sheet-card" id="sheet-card"></div>
+    <h2 id="sheet-title"></h2>
+    <div class="row">
+      <button class="btn main" id="pick" type="button">Foto wählen</button>
+      <button class="btn" id="drop" type="button" hidden>Foto entfernen</button>
+    </div>
+    <p class="status" id="sheet-status" role="status"></p>
+    <p>Noch kein Bild? <a id="find" href="#" target="_blank" rel="noopener">Foto im Internet suchen</a>, dort sichern und dann hier wählen.</p>
+    <p id="paste-hint" hidden>Am PC geht es auch so: Bild kopieren und hier mit Strg+V einfügen. Am Mac mit Cmd+V.</p>
+    <div class="nav">
+      <button class="btn quiet" id="prev" type="button">Vorherige Karte</button>
+      <button class="btn quiet" id="next" type="button">Nächste Karte</button>
+    </div>
+  </div>
+</div>
+<input class="visually-hidden" id="file" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+
 <script src="js/card.js"></script>
 <script src="js/photos.js"></script>
 <script>
 (function () {
-  var SHOW = ['ssa-003', 'apac-003', 'oce-001', 'sam-004', 'na-002', 'eu-001', 'mena-004'];
-  var WHO = {
-    'Bronze': 'Ersatzspieler und kleine Regionen',
-    'Silber': 'Teams im Mittelfeld',
-    'Gold': 'Stammspieler guter Teams',
-    'Platin': 'Top-Teams einer Region',
-    'Diamant': 'Weltklasse',
-    'Champion': 'die besten zehn bis zwanzig der Welt',
-    'Grand Champion': 'nur eine Handvoll pro Saison'
-  };
   var $ = function (id) { return document.getElementById(id); };
-  var karten = [];
-  var elsById = {};   // Karten-ID -> alle Kartenelemente auf der Seite
-  var urls = {};      // Karten-ID -> Objekt-URL des gespeicherten Fotos
+  var karten = [], byId = {};
+  var elsById = {};    // Karten-ID -> alle Kartenelemente auf der Seite
+  var own = {};        // Karten-ID -> { url, saved } für das an dieser Karte gewählte Foto
+  var fitList = [];
 
-  function add(parent, k, tilt) {
-    var card = WorldCards.render(k);
-    if (tilt) WorldCards.enableTilt(card, { scroll: true });
-    (elsById[k.id] = elsById[k.id] || []).push(card);
-    parent.appendChild(card);
-    return card;
-  }
-
-  /* ── Fotos anzeigen ── */
-  function show(id, blob) {
-    if (urls[id]) URL.revokeObjectURL(urls[id]);
-    urls[id] = blob ? URL.createObjectURL(blob) : null;
-    (elsById[id] || []).forEach(function (card) { WorldCards.setPhoto(card, urls[id]); });
-  }
-  function status() {
-    var n = Object.keys(urls).filter(function (id) { return urls[id]; }).length;
-    $('photo-status').textContent = n ? n + ' von ' + karten.length + ' Karten haben ein Foto.' : 'Noch keine Fotos gewählt.';
-    $('clear').hidden = !n;
-  }
-  function line(text) { var p = document.createElement('p'); p.textContent = text; $('photo-report').appendChild(p); }
-  function report(r) {
-    $('photo-report').textContent = '';
-    if (r.matched.length) line(r.matched.length + (r.matched.length === 1 ? ' Foto zugeordnet: ' : ' Fotos zugeordnet: ') + r.matched.map(function (m) { return m.gamertag; }).join(', ') + '.');
-    if (r.ambiguous.length) r.ambiguous.forEach(function (a) {
-      line(a.name + ' passt zu mehreren Karten (' + a.cards.map(function (c) { return c.gamertag + ' = ' + c.id; }).join(', ') + '). Nimm die Kartennummer als Dateinamen.');
+  /* ── Fotos: jede Karte zeigt ihr eigenes Foto, sonst das neueste Foto desselben Spielers ── */
+  function photoFor(k) {
+    if (own[k.id]) return own[k.id].url;
+    var best = null;
+    karten.forEach(function (o) {
+      if (o.spieler === k.spieler && own[o.id] && (!best || own[o.id].saved > best.saved)) best = own[o.id];
     });
-    if (r.unmatched.length) line('Keine Karte gefunden für: ' + r.unmatched.slice(0, 12).join(', ') + (r.unmatched.length > 12 ? ' und ' + (r.unmatched.length - 12) + ' weitere' : '') + '. Im Dateinamen muss der Gamertag oder die Kartennummer stehen.');
-    if (r.failed.length) line('Nicht lesbar: ' + r.failed.join(', ') + '. Am sichersten sind JPG und PNG.');
-    if (!r.matched.length && !r.ambiguous.length && !r.unmatched.length && !r.failed.length) line('In der Auswahl waren keine Bilder.');
+    return best ? best.url : null;
   }
-  function take(input) {
-    if (!input.files || !input.files.length) return;
-    $('photo-status').textContent = 'Fotos werden eingelesen …';
-    WorldCardsPhotos.importFiles(input.files, karten).then(function (r) {
-      r.matched.forEach(function (m) { show(m.id, m.blob); });
-      report(r); status();
-    }).catch(function () {
-      // Speichern nicht möglich (z. B. privater Modus): Fotos wenigstens für diesen Besuch zeigen
-      var shown = 0;
-      Array.prototype.forEach.call(input.files, function (f) {
-        var m = WorldCardsPhotos.match(f.name, karten);
-        if (m && m.card) { show(m.card.id, f); shown++; }
-      });
-      $('photo-report').textContent = '';
-      line(shown + ' Fotos werden angezeigt, konnten aber nicht gespeichert werden. Dieser Browser erlaubt hier keinen Speicher, beim nächsten Öffnen musst du sie neu wählen.');
-      status();
-    }).then(function () { input.value = ''; });
+  function refresh(spieler) {
+    karten.forEach(function (k) {
+      if (spieler && k.spieler !== spieler) return;
+      var url = photoFor(k);
+      (elsById[k.id] || []).forEach(function (card) { WorldCards.setPhoto(card, url); });
+    });
+    var n = karten.filter(function (k) { return photoFor(k); }).length;
+    $('photo-status').textContent = n ? n + ' von ' + karten.length + ' Karten zeigen ein Foto.' : 'Noch keine Karte hat ein Foto.';
+    $('clear').hidden = !Object.keys(own).length;
+  }
+  function setOwn(id, blob, saved) {
+    if (own[id]) URL.revokeObjectURL(own[id].url);
+    if (blob) own[id] = { url: URL.createObjectURL(blob), saved: saved || Date.now() };
+    else delete own[id];
   }
 
-  if ('webkitdirectory' in $('in-folder')) $('pick-folder').hidden = false;
-  $('pick-folder').addEventListener('click', function () { $('in-folder').click(); });
-  $('pick-files').addEventListener('click', function () { $('in-files').click(); });
-  $('in-folder').addEventListener('change', function () { take($('in-folder')); });
-  $('in-files').addEventListener('change', function () { take($('in-files')); });
+  /* ── Karten auf die Seite setzen ── */
+  function slot(parent, k, list, caption) {
+    var fig = document.createElement('figure');
+    fig.className = 'slot';
+    fig.tabIndex = 0;
+    fig.setAttribute('role', 'button');
+    fig.setAttribute('aria-label', k.gamertag + ', ' + k.editionText + '. Karte groß ansehen und Foto wählen');
+    var card = WorldCards.render(k);
+    WorldCards.enableTilt(card, { scroll: true });
+    (elsById[k.id] = elsById[k.id] || []).push(card);
+    fitList.push(card);
+    fig.appendChild(card);
+    if (caption) {
+      var cap = document.createElement('figcaption');
+      var b = document.createElement('b');
+      b.textContent = caption[0];
+      cap.appendChild(b);
+      if (caption[1]) cap.appendChild(document.createTextNode(': ' + caption[1]));
+      fig.appendChild(cap);
+    }
+    // Tippen öffnet die Karte, Ziehen kippt sie nur
+    var down = null;
+    fig.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; });
+    fig.addEventListener('click', function (e) {
+      if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return;
+      openSheet(k.id, list(), fig);
+    });
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSheet(k.id, list(), fig); }
+    });
+    parent.appendChild(fig);
+    return fig;
+  }
+  function find(tag, edition, saison) {
+    return karten.filter(function (k) { return k.gamertag === tag && k.edition === edition && (!saison || k.saison === saison); })[0];
+  }
+  function fit() { fitList.forEach(WorldCards.fitTag); }
+
+  /* ── Große Ansicht ── */
+  var sheet = { id: null, list: [], opener: null, card: null };
+  function openSheet(id, list, opener) {
+    sheet.list = list; sheet.opener = opener || sheet.opener;
+    $('sheet').hidden = false;
+    document.body.style.overflow = 'hidden';
+    showInSheet(id);
+    $('pick').focus();
+  }
+  function showInSheet(id) {
+    var k = byId[id];
+    if (sheet.card) {
+      elsById[sheet.id] = elsById[sheet.id].filter(function (c) { return c !== sheet.card; });
+      sheet.card.remove();
+    }
+    sheet.id = id;
+    var card = WorldCards.render(k);
+    WorldCards.enableTilt(card);
+    elsById[id].push(card);
+    sheet.card = card;
+    $('sheet-card').appendChild(card);
+    WorldCards.setPhoto(card, photoFor(k));
+    WorldCards.fitTag(card);
+    WorldCards.wobble(card);
+    $('sheet-title').textContent = k.gamertag + ' · ' + k.editionText;
+    $('find').href = k.bildQuelle;
+    var i = sheet.list.indexOf(id);
+    $('sheet-pos').textContent = 'Karte ' + (i + 1) + ' von ' + sheet.list.length;
+    $('prev').disabled = i <= 0;
+    $('next').disabled = i >= sheet.list.length - 1;
+    sheetState('');
+  }
+  function sheetState(message) {
+    var k = byId[sheet.id];
+    var shown = photoFor(k);
+    $('pick').textContent = shown ? 'Anderes Foto wählen' : 'Foto wählen';
+    $('drop').hidden = !own[k.id];
+    $('sheet-status').textContent = message || (shown && !own[k.id] ? 'Zeigt das Foto, das du bei einer anderen Karte von ' + k.gamertag + ' gewählt hast.' : '');
+  }
+  function closeSheet() {
+    if ($('sheet').hidden) return;
+    $('sheet').hidden = true;
+    document.body.style.overflow = '';
+    if (sheet.card) {
+      elsById[sheet.id] = elsById[sheet.id].filter(function (c) { return c !== sheet.card; });
+      sheet.card.remove(); sheet.card = null;
+    }
+    if (sheet.opener) sheet.opener.focus();
+  }
+  function step(d) {
+    var i = sheet.list.indexOf(sheet.id) + d;
+    if (i >= 0 && i < sheet.list.length) showInSheet(sheet.list[i]);
+  }
+  function usePhoto(file) {
+    var id = sheet.id, k = byId[id];
+    if (!file) return;
+    if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name || '')) { sheetState('Das ist kein Bild. Am sichersten sind JPG und PNG.'); return; }
+    sheetState('Foto wird eingesetzt …');
+    WorldCardsPhotos.set(id, file).then(function (r) {
+      setOwn(id, r.blob);
+      refresh(k.spieler);
+      if (sheet.id === id) sheetState(r.stored ? 'Gespeichert.' : 'Das Foto wird angezeigt, konnte aber nicht gespeichert werden. Dieser Browser erlaubt hier keinen Speicher, beim nächsten Öffnen musst du es neu wählen.');
+    }, function () {
+      if (sheet.id === id) sheetState('Dieses Bild lässt sich nicht lesen. Am sichersten sind JPG und PNG.');
+    });
+  }
+
+  $('pick').addEventListener('click', function () { $('file').click(); });
+  $('file').addEventListener('change', function () { usePhoto($('file').files[0]); $('file').value = ''; });
+  $('drop').addEventListener('click', function () {
+    var id = sheet.id, k = byId[id];
+    var done = function () { setOwn(id, null); refresh(k.spieler); if (sheet.id === id) sheetState('Foto entfernt.'); };
+    WorldCardsPhotos.remove(id).then(done, done);
+  });
+  $('sheet-close').addEventListener('click', closeSheet);
+  $('prev').addEventListener('click', function () { step(-1); });
+  $('next').addEventListener('click', function () { step(1); });
+  $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) closeSheet(); });
+  document.addEventListener('keydown', function (e) {
+    if ($('sheet').hidden) return;
+    if (e.key === 'Escape') closeSheet();
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+  // Am PC: Bild einfügen oder auf die Karte ziehen
+  document.addEventListener('paste', function (e) {
+    if ($('sheet').hidden || !e.clipboardData) return;
+    var items = e.clipboardData.files;
+    for (var i = 0; i < items.length; i++) if (/^image\//.test(items[i].type)) { e.preventDefault(); usePhoto(items[i]); return; }
+    sheetState('In der Zwischenablage ist kein Bild. Kopiere das Bild selbst, nicht seine Adresse.');
+  });
+  $('sheet').addEventListener('dragover', function (e) { e.preventDefault(); $('sheet').classList.add('drag'); });
+  $('sheet').addEventListener('dragleave', function () { $('sheet').classList.remove('drag'); });
+  $('sheet').addEventListener('drop', function (e) {
+    e.preventDefault(); $('sheet').classList.remove('drag');
+    if (e.dataTransfer && e.dataTransfer.files.length) usePhoto(e.dataTransfer.files[0]);
+  });
+  if (matchMedia('(pointer: fine)').matches) $('paste-hint').hidden = false;
 
   var armed = false, timer = 0;
   $('clear').addEventListener('click', function () {
@@ -142,36 +313,53 @@
       return;
     }
     clearTimeout(timer); armed = false; btn.textContent = 'Alle Fotos entfernen';
-    var done = function () {
-      Object.keys(urls).forEach(function (id) { show(id, null); });
-      $('photo-report').textContent = ''; status();
-    };
+    var done = function () { Object.keys(own).forEach(function (id) { setOwn(id, null); }); refresh(); };
     WorldCardsPhotos.clear().then(done, done);
   });
 
   /* ── Karten laden ── */
   fetch('data/players.json').then(function (r) { return r.json(); }).then(function (data) {
     karten = data.karten;
-    var byId = {};
-    karten.forEach(function (k) { byId[k.id] = k; });
-    var cards = [];
-    SHOW.forEach(function (id) {
-      var k = byId[id];
-      var fig = document.createElement('figure');
-      cards.push(add(fig, k, true));
-      var cap = document.createElement('figcaption');
-      var b = document.createElement('b');
-      b.textContent = k.seltenheit;
-      cap.appendChild(b);
-      cap.appendChild(document.createTextNode(': ' + WHO[k.seltenheit]));
-      fig.appendChild(cap);
-      $('hero').appendChild(fig);
-    });
-    var heroCount = cards.length;
-    karten.forEach(function (k) { cards.push(add($('all'), k, false)); });
-    $('count').textContent = karten.length + ' Karten aus sieben Regionen. ' + data.stand + '.';
+    karten.forEach(function (k) { byId[k.id] = k; elsById[k.id] = []; });
 
-    var fit = function () { cards.forEach(WorldCards.fitTag); };
+    function row(target, specs, caption) {
+      var ks = specs.map(function (s) { return find(s[0], s[1], s[2]); }).filter(Boolean);
+      var ids = ks.map(function (k) { return k.id; });
+      ks.forEach(function (k) { slot($(target), k, function () { return ids; }, caption(k)); });
+    }
+    var edText = {};
+    data.editionen.forEach(function (e) { edText[e.id] = e.text; });
+    row('editionen', [['Vatira', 'Basis'], ['diaz', 'Rookie'], ['ViolentPanda', 'Coach'], ['Rw9', 'Weltmeister', '2026'], ['Turbopolsa', 'Legende', 'S8']],
+      function (k) { return [k.edition, edText[k.edition]]; });
+    row('saison-wm', [['M0nkey M00n', 'Weltmeister', '2021-22'], ['zen', 'Weltmeister', '2022-23'], ['ExoTiiK', 'Weltmeister', '2024'], ['BeastMode', 'Weltmeister', '2025'], ['Kiileerrz', 'Weltmeister', '2026']],
+      function (k) { return [k.editionText]; });
+    row('saison-leg', [['Kronovi', 'Legende', 'S1'], ['kuxir97', 'Legende', 'S2'], ['Deevo', 'Legende', 'S3'], ['Kaydop', 'Legende', 'S4'], ['ViolentPanda', 'Legende', 'S5'], ['SquishyMuffinz', 'Legende', 'S6'], ['Fairy Peak!', 'Legende', 'S7'], ['jstn.', 'Legende', 'S8']],
+      function (k) { return [k.editionText.replace('Legende · ', '')]; });
+    row('raenge', [['gunz', 'Basis'], ['Sphinx', 'Basis'], ['Torsos', 'Basis'], ['yANXNZ', 'Basis'], ['BeastMode', 'Basis'], ['Atow.', 'Basis'], ['Kiileerrz', 'Basis'], ['dralii', 'Weltmeister', '2026']],
+      function (k) { return [k.seltenheit]; });
+
+    // Alle Karten mit Filter nach Edition
+    var current = 'Alle';
+    function visible() { return karten.filter(function (k) { return current === 'Alle' || k.edition === current; }).map(function (k) { return k.id; }); }
+    var slots = karten.map(function (k) { return [k, slot($('all'), k, visible, null)]; });
+    ['Alle'].concat(data.editionen.map(function (e) { return e.id; })).forEach(function (name) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn'; b.textContent = name;
+      b.setAttribute('aria-pressed', name === current ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        current = name;
+        Array.prototype.forEach.call($('filter').children, function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        slots.forEach(function (s) { s[1].hidden = !(name === 'Alle' || s[0].edition === name); });
+        count(); fit();
+      });
+      $('filter').appendChild(b);
+    });
+    function count() {
+      var n = visible().length;
+      $('count').textContent = (current === 'Alle' ? karten.length + ' Karten' : n + ' von ' + karten.length + ' Karten') + '. ' + data.stand + '.';
+    }
+    count();
+
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
     window.addEventListener('resize', fit);
 
@@ -179,12 +367,12 @@
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) { if (e.isIntersecting) { WorldCards.wobble(e.target); io.unobserve(e.target); } });
       }, { threshold: .7 });
-      cards.slice(0, heroCount).forEach(function (c) { io.observe(c); });
+      Array.prototype.forEach.call(document.querySelectorAll('#editionen .wc-card'), function (c) { io.observe(c); });
     }
 
     WorldCardsPhotos.all().then(function (rows) {
-      rows.forEach(function (row) { if (byId[row.id]) show(row.id, row.blob); });
-    }, function () {}).then(status);
+      rows.forEach(function (r) { if (byId[r.id]) setOwn(r.id, r.blob, r.saved); });
+    }, function () {}).then(function () { refresh(); document.body.dataset.ready = '1'; });
   });
 
   /* ── Lagesensor: nur auf Handys und nicht in eingebetteten Seiten ── */

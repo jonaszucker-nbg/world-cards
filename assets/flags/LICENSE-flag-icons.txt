@@ -1,5 +1,5 @@
 Die meisten Flaggen in diesem Ordner stammen aus flag-icons (https://github.com/lipis/flag-icons), MIT-Lizenz, siehe unten.
-Selbst gezeichnet und vereinfacht (ohne Wappen): ar.svg, es.svg, mx.svg, pt.svg.
+Selbst gezeichnet: ar.svg, es.svg, mx.svg, pt.svg (vereinfacht, ohne Wappen), gb-sct.svg, it.svg, no.svg, se.svg.
 
 The MIT License (MIT)
 

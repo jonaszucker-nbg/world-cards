@@ -3,14 +3,20 @@
    WorldCards.enableTilt(el)     -> Karte folgt Maus oder Finger ({ scroll: true }: Seite bleibt mit dem Finger scrollbar)
    WorldCards.setPhoto(el, url)  -> Foto der Karte setzen oder (ohne url) entfernen
    WorldCards.enableGyro()       -> alle kippbaren Karten folgen dem Lagesensor des Handys
-   WorldCards.fitTag(el)         -> Gamertag auf die Breite des Namensbands einpassen */
+   WorldCards.fitTag(el)         -> Gamertag auf die Breite des Namensbands einpassen
+
+   Das Aussehen steckt in css/card.css und hängt an drei Attributen:
+   data-edition (Aufbau), data-season (Farben und Muster), data-rarity (Rang). */
 (function () {
   'use strict';
 
   var RARITY = {
     'Bronze': 'bronze', 'Silber': 'silber', 'Gold': 'gold', 'Platin': 'platin',
-    'Diamant': 'diamant', 'Champion': 'champion', 'Grand Champion': 'grandchampion'
+    'Diamant': 'diamant', 'Champion': 'champion', 'Grand Champion': 'grandchampion',
+    'Supersonic Legend': 'ssl'
   };
+  var PIPS = 8;
+  var STARS = { '3v3': 3, '2v2': 2, '1v1': 1 };
   var MAX_TILT = 14; // Grad
 
   function el(tag, cls, text) {
@@ -19,35 +25,23 @@
     if (text != null) n.textContent = text;
     return n;
   }
+  function slug(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9-]/g, ''); }
 
   function render(card, opts) {
     opts = opts || {};
     var base = opts.base || '';
     var root = el('article', 'wc-card');
     root.dataset.rarity = RARITY[card.seltenheit] || 'bronze';
+    root.dataset.edition = slug(card.edition) || 'basis';
+    root.dataset.season = slug(card.saison) || '2026';
+    if (card.modus) root.dataset.mode = card.modus;
     root.dataset.id = card.id;
-    root.setAttribute('aria-label', card.gamertag + ', ' + card.seltenheit + ', ' + card.team);
+    root.setAttribute('aria-label', [card.gamertag, card.editionText || card.edition, card.seltenheit, card.team].join(', '));
 
     var body = el('div', 'wc-body');
     body.appendChild(el('div', 'wc-plate'));
+    body.appendChild(el('div', 'wc-deco'));
     body.appendChild(el('div', 'wc-fx'));
-
-    var head = el('header', 'wc-head');
-    var rarity = el('div', 'wc-rarity');
-    var pips = el('span', 'wc-pips');
-    pips.setAttribute('aria-hidden', 'true');
-    for (var i = 0; i < 7; i++) pips.appendChild(el('i'));
-    rarity.appendChild(pips);
-    rarity.appendChild(el('span', 'wc-rarity-name', card.seltenheit));
-    var origin = el('div', 'wc-origin');
-    var flag = el('img', 'wc-flag');
-    flag.src = base + 'assets/flags/' + card.nation.toLowerCase() + '.svg';
-    flag.alt = card.nation;
-    origin.appendChild(flag);
-    origin.appendChild(el('span', 'wc-region', card.region));
-    head.appendChild(rarity);
-    head.appendChild(origin);
-    body.appendChild(head);
 
     var win = el('div', 'wc-window');
     var view = el('div', 'wc-view');
@@ -56,49 +50,80 @@
       var photo = el('img', 'wc-photo');
       photo.alt = '';
       photo.loading = 'lazy';
-      photo.addEventListener('error', function () { photo.remove(); });
+      photo.addEventListener('error', function () { photo.remove(); root.classList.remove('has-photo'); });
       photo.src = base + card.bild;
       view.appendChild(photo);
+      root.classList.add('has-photo');
     }
     view.appendChild(el('div', 'wc-grade'));
     view.appendChild(el('div', 'wc-foil'));
-    var name = el('div', 'wc-name');
-    name.appendChild(el('div', 'wc-tag', card.gamertag));
-    name.appendChild(el('div', 'wc-team', card.team));
-    view.appendChild(name);
     win.appendChild(view);
     body.appendChild(win);
 
-    var foot = el('footer', 'wc-foot');
-    var edition = el('span', 'wc-edition', card.editionText || card.edition);
-    edition.dataset.edition = (card.edition || 'Basis').toLowerCase();
-    foot.appendChild(edition);
-    foot.appendChild(el('span', 'wc-number', card.nummer));
-    body.appendChild(foot);
+    var mark = el('div', 'wc-mark', card.saisonKurz || '');
+    mark.setAttribute('aria-hidden', 'true');
+    body.appendChild(mark);
+    if (root.dataset.edition === 'weltmeister') {
+      var stars = el('div', 'wc-stars');
+      stars.setAttribute('aria-hidden', 'true');
+      for (var s = 0; s < (STARS[card.modus] || 3); s++) stars.appendChild(el('i'));
+      body.appendChild(stars);
+    }
+
+    var rarity = el('div', 'wc-rarity');
+    var pips = el('span', 'wc-pips');
+    pips.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < PIPS; i++) pips.appendChild(el('i'));
+    rarity.appendChild(pips);
+    rarity.appendChild(el('span', 'wc-rarity-name', card.seltenheit));
+    body.appendChild(rarity);
+
+    var origin = el('div', 'wc-origin');
+    var flag = el('img', 'wc-flag');
+    flag.src = base + 'assets/flags/' + card.nation.toLowerCase() + '.svg';
+    flag.alt = card.nation;
+    origin.appendChild(flag);
+    origin.appendChild(el('span', 'wc-region', card.region));
+    body.appendChild(origin);
+
+    var name = el('div', 'wc-name');
+    name.appendChild(el('div', 'wc-tag', card.gamertag));
+    name.appendChild(el('div', 'wc-team', card.team));
+    body.appendChild(name);
+
+    body.appendChild(el('span', 'wc-edition', card.editionText || card.edition));
+    body.appendChild(el('span', 'wc-number', card.nummer));
 
     body.appendChild(el('div', 'wc-glare'));
     root.appendChild(body);
     return root;
   }
 
-  /* Gamertag einpassen: erst die Schriftbreite (50–150 %), dann notfalls die Größe. */
+  function cssNumber(card, name, fallback) {
+    var v = parseFloat(getComputedStyle(card).getPropertyValue(name));
+    return isNaN(v) ? fallback : v;
+  }
+
+  /* Gamertag einpassen: erst die Schriftbreite, dann notfalls die Größe.
+     Größe und Spielraum gibt die Edition vor (--tag-size, --tag-min, --tag-max in card.css). */
   function fitTag(card) {
     var tag = card.querySelector('.wc-tag');
     var box = card.querySelector('.wc-name');
     if (!tag || !box || !box.clientWidth) return;
     var cw = card.clientWidth / 100;
     var room = box.clientWidth - cw * 1.2;
-    var size = 17;
+    var size = cssNumber(card, '--tag-size', 17);
+    var lo = cssNumber(card, '--tag-min', 50), hi = cssNumber(card, '--tag-max', 150);
     tag.style.fontSize = size + 'cqw';
-    var lo = 50, hi = 150;
     tag.style.fontStretch = hi + '%';
     if (tag.offsetWidth > room) {
+      var min = lo;
       for (var i = 0; i < 8; i++) {
         var mid = (lo + hi) / 2;
         tag.style.fontStretch = mid + '%';
         if (tag.offsetWidth > room) hi = mid; else lo = mid;
       }
-      tag.style.fontStretch = Math.floor(lo) + '%';
+      tag.style.fontStretch = Math.max(min, Math.floor(lo)) + '%';
       if (tag.offsetWidth > room) {
         size = Math.floor(size * room / tag.offsetWidth * 10) / 10;
         tag.style.fontSize = size + 'cqw';
@@ -129,6 +154,7 @@
     var view = card.querySelector('.wc-view');
     if (!view) return;
     var img = view.querySelector('.wc-photo');
+    card.classList.toggle('has-photo', !!url);
     if (!url) { if (img) img.remove(); return; }
     if (!img) {
       img = el('img', 'wc-photo');
@@ -206,5 +232,5 @@
     }).catch(function () { return false; });
   }
 
-  window.WorldCards = { render: render, fitTag: fitTag, setPhoto: setPhoto, enableTilt: enableTilt, enableGyro: enableGyro, wobble: wobble, rest: rest, RARITY: RARITY };
+  window.WorldCards = { render: render, fitTag: fitTag, setPhoto: setPhoto, enableTilt: enableTilt, enableGyro: enableGyro, wobble: wobble, rest: rest, setLight: setLight, RARITY: RARITY };
 })();
