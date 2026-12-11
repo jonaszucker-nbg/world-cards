@@ -1,3 +1,6 @@
+Die meisten Flaggen in diesem Ordner stammen aus flag-icons (https://github.com/lipis/flag-icons), MIT-Lizenz, siehe unten.
+Selbst gezeichnet und vereinfacht (ohne Wappen): ar.svg, es.svg, mx.svg, pt.svg.
+
 The MIT License (MIT)
 
 Copyright (c) 2013 Panayiotis Lipiridis
