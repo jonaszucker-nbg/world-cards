@@ -1,0 +1,3 @@
+/* Anybody (Tyler Finck, SIL Open Font License 1.1): eine variable Schrift mit Breitenachse 50–150 %. */
+@font-face { font-family: "Anybody"; font-style: normal; font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; src: url("../assets/fonts/anybody-normal-latin.woff2") format("woff2"); }
+@font-face { font-family: "Anybody"; font-style: italic; font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; src: url("../assets/fonts/anybody-italic-latin.woff2") format("woff2"); }

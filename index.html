@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Cards – Kartenvorschau</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/card.css">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #070b13; color: #e9edf3; font-family: "Anybody", system-ui, sans-serif; font-stretch: 92%; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font-size: clamp(30px, 7vw, 52px); font-weight: 900; font-style: italic; font-stretch: 130%; line-height: 1; margin: 12px 0 10px; }
+  h2 { font-size: 22px; font-weight: 800; font-stretch: 110%; margin: 56px 0 6px; }
+  p { margin: 0; max-width: 60ch; line-height: 1.5; color: #aab4c3; font-size: 16px; }
+  .hero { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 36px 28px; margin-top: 28px; }
+  .hero figure { margin: 0; display: flex; flex-direction: column; gap: 14px; }
+  .hero figcaption { font-size: 14px; color: #8c97a8; line-height: 1.4; }
+  .hero figcaption b { color: #e9edf3; font-weight: 750; }
+  .all { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; margin-top: 20px; }
+  button.gyro { margin-top: 18px; font: inherit; font-weight: 750; font-size: 16px; padding: 12px 18px; min-height: 44px; border-radius: 10px; border: 1px solid #3a4658; background: #131b2a; color: #e9edf3; cursor: pointer; }
+  button.gyro:focus-visible { outline: 3px solid #6fa8ff; outline-offset: 2px; }
+  .note { margin-top: 10px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>World Cards</h1>
+  <p>Kartenvorschau der Saison 2026. Karte mit Maus oder Finger bewegen, dann wandert das Licht. Je seltener die Karte, desto stärker der Effekt.</p>
+  <button class="gyro" type="button" hidden>Karten mit dem Handy neigen</button>
+  <p class="note" role="status"></p>
+
+  <h2>Die sieben Seltenheiten</h2>
+  <div class="hero" id="hero"></div>
+
+  <h2>Alle Karten der Saison</h2>
+  <p id="count"></p>
+  <div class="all" id="all"></div>
+</main>
+<script src="js/card.js"></script>
+<script>
+(function () {
+  var SHOW = ['ssa-003', 'apac-003', 'oce-001', 'sam-004', 'na-002', 'eu-001', 'mena-004'];
+  var WHO = {
+    'Bronze': 'Ersatzspieler und kleine Regionen',
+    'Silber': 'Teams im Mittelfeld',
+    'Gold': 'Stammspieler guter Teams',
+    'Platin': 'Top-Teams einer Region',
+    'Diamant': 'Weltklasse',
+    'Champion': 'die besten zehn bis zwanzig der Welt',
+    'Grand Champion': 'nur eine Handvoll pro Saison'
+  };
+  fetch('data/players.json').then(function (r) { return r.json(); }).then(function (data) {
+    var byId = {};
+    data.karten.forEach(function (k) { byId[k.id] = k; });
+    var hero = document.getElementById('hero');
+    var cards = [];
+    SHOW.forEach(function (id) {
+      var k = byId[id];
+      var fig = document.createElement('figure');
+      var card = WorldCards.enableTilt(WorldCards.render(k));
+      var cap = document.createElement('figcaption');
+      var b = document.createElement('b');
+      b.textContent = k.seltenheit;
+      cap.appendChild(b);
+      cap.appendChild(document.createTextNode(': ' + WHO[k.seltenheit]));
+      fig.appendChild(card); fig.appendChild(cap); hero.appendChild(fig);
+      cards.push(card);
+    });
+    var all = document.getElementById('all');
+    data.karten.forEach(function (k) { var c = WorldCards.render(k); all.appendChild(c); cards.push(c); });
+    document.getElementById('count').textContent = data.karten.length + ' Karten aus sieben Regionen. ' + data.stand + '.';
+    var fit = function () { cards.forEach(WorldCards.fitTag); };
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
+    window.addEventListener('resize', fit);
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { WorldCards.wobble(e.target); io.unobserve(e.target); } });
+      }, { threshold: .7 });
+      cards.slice(0, SHOW.length).forEach(function (c) { io.observe(c); });
+    }
+  });
+
+  var btn = document.querySelector('button.gyro');
+  var note = document.querySelector('.note');
+  if (window.DeviceOrientationEvent && matchMedia('(pointer: coarse)').matches) btn.hidden = false;
+  btn.addEventListener('click', function () {
+    WorldCards.enableGyro().then(function (ok) {
+      note.textContent = ok ? 'Neigen ist an. Halte das Handy ruhig und kippe es leicht.' : 'Der Lagesensor ist auf diesem Gerät nicht freigegeben. Mit dem Finger über die Karte ziehen geht trotzdem.';
+      if (ok) btn.hidden = true;
+    });
+  });
+})();
+</script>
+</body>
+</html>

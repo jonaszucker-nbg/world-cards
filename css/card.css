@@ -1,0 +1,356 @@
+/* World Cards – Kartenbaustein
+   Eine Karte ist 5:7 und skaliert mit ihrer Breite (alle Maße in cqw).
+   Seltenheit = Material des Rahmens + Licht. Gesteuert über data-rarity:
+   bronze | silber | gold | platin | diamant | champion | grandchampion
+   Kippen: card.js setzt --rx/--ry (Grad), --px/--py (Lichtpunkt in %),
+   --mx/--my (-1..1) und --on (0..1) auf .wc-card. */
+
+.wc-card {
+  --rx: 0deg; --ry: 0deg; --px: 50%; --py: 30%; --mx: 0; --my: 0; --on: 0;
+  --ink: #0d1422;
+  --text: #f2f5f9;
+  --text-soft: rgba(242, 245, 249, .78);
+  --edge: linear-gradient(140deg, #caa27e, #5a341c 45%, #b98a62);
+  --plate: linear-gradient(160deg, #8b5937, #6f4326 48%, #7f4f2e);
+  --accent: #c98d5e;
+  --glow: rgba(201, 141, 94, 0);
+  --glare: .22;
+  --tilt: 1;
+  container-type: inline-size;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  perspective: 900px;
+  font-family: "Anybody", "Arial Narrow", system-ui, sans-serif;
+  color: var(--text);
+  -webkit-user-select: none; user-select: none;
+}
+.wc-card[data-tilt] { touch-action: none; cursor: grab; }
+
+.wc-body {
+  position: relative;
+  width: 100%; height: 100%;
+  border-radius: 4.6cqw;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--edge);
+  transform: rotateX(calc(var(--rx) * var(--tilt))) rotateY(calc(var(--ry) * var(--tilt)));
+  transition: transform var(--speed, .5s) cubic-bezier(.2, .8, .2, 1);
+  box-shadow:
+    0 1.2cqw 2.4cqw rgba(0, 0, 0, .45),
+    0 4cqw 9cqw rgba(0, 0, 0, .4),
+    0 0 9cqw var(--glow);
+  will-change: transform;
+}
+.wc-card.is-tilting { --speed: .08s; }
+
+/* Rahmenfläche */
+.wc-plate {
+  position: absolute; inset: .7cqw;
+  border-radius: 4cqw;
+  background: var(--plate);
+  box-shadow: inset 0 .25cqw .3cqw rgba(255, 255, 255, .22), inset 0 -.3cqw .5cqw rgba(0, 0, 0, .3);
+}
+/* Effektschicht auf dem Rahmen (Bürstung, Glitzer, Holo) */
+.wc-fx {
+  position: absolute; inset: .7cqw;
+  border-radius: 4cqw;
+  pointer-events: none;
+}
+
+/* Kopfzeile */
+.wc-head, .wc-foot {
+  position: absolute; left: 4.6cqw; right: 4.6cqw;
+  display: flex; align-items: center; justify-content: space-between; gap: 2cqw;
+  z-index: 2;
+}
+.wc-head { top: 2.6cqw; height: 8cqw; }
+.wc-foot { bottom: 2.4cqw; height: 7.4cqw; }
+
+.wc-rarity { display: flex; align-items: center; gap: 2cqw; min-width: 0; }
+.wc-pips { display: flex; gap: .7cqw; transform: skewX(-18deg); flex: none; }
+.wc-pips i {
+  display: block; width: 1.35cqw; height: 4.2cqw; border-radius: .25cqw;
+  background: currentColor; opacity: .26;
+}
+.wc-card[data-rarity="bronze"] .wc-pips i:nth-child(-n+1),
+.wc-card[data-rarity="silber"] .wc-pips i:nth-child(-n+2),
+.wc-card[data-rarity="gold"] .wc-pips i:nth-child(-n+3),
+.wc-card[data-rarity="platin"] .wc-pips i:nth-child(-n+4),
+.wc-card[data-rarity="diamant"] .wc-pips i:nth-child(-n+5),
+.wc-card[data-rarity="champion"] .wc-pips i:nth-child(-n+6),
+.wc-card[data-rarity="grandchampion"] .wc-pips i:nth-child(-n+7) { opacity: 1; }
+
+.wc-rarity-name {
+  font-size: 4.3cqw; font-weight: 800; font-style: italic; font-stretch: 105%;
+  letter-spacing: .01em; white-space: nowrap; line-height: 1;
+}
+.wc-origin { display: flex; align-items: center; gap: 1.8cqw; flex: none; }
+.wc-flag {
+  width: 6.4cqw; height: 4.8cqw; object-fit: cover; border-radius: .7cqw; display: block;
+  box-shadow: 0 0 0 .2cqw rgba(0, 0, 0, .28);
+}
+.wc-region { font-size: 4.3cqw; font-weight: 800; font-stretch: 95%; letter-spacing: .03em; line-height: 1; }
+
+/* Bildfenster in Spielfeldform (abgeschrägte Ecken) */
+.wc-window {
+  --c: 5.4cqw;
+  position: absolute; left: 3.6cqw; right: 3.6cqw; top: 12cqw; bottom: 11.4cqw;
+  z-index: 2;
+  background: var(--edge);
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+}
+.wc-view {
+  --c: 5.1cqw;
+  position: absolute; inset: .6cqw;
+  background: var(--ink);
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+  overflow: hidden;
+}
+/* Spielfeld-Hintergrund: Mittellinie, Mittelkreis, Flutlicht */
+.wc-pitch {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 50% 44%, transparent 0 17.6cqw, rgba(255, 255, 255, .13) 17.7cqw 18.1cqw, transparent 18.2cqw),
+    linear-gradient(to bottom, transparent calc(44% - .2cqw), rgba(255, 255, 255, .13) calc(44% - .2cqw) calc(44% + .2cqw), transparent calc(44% + .2cqw)),
+    radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 70%),
+    linear-gradient(to bottom, #18233a, #0a101c);
+}
+.wc-photo {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 18%;
+  filter: contrast(1.08) saturate(1.06);
+}
+/* Fotofeld in Claude Design: ein hineingezogenes Bild bekommt denselben Zuschnitt wie .wc-photo */
+.wc-view [data-picture-slot] { object-fit: cover; object-position: 50% 18%; background-size: cover; background-position: 50% 18%; filter: contrast(1.08) saturate(1.06); }
+.wc-view [data-picture-slot] img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
+.wc-card[data-rarity="grandchampion"] .wc-view [data-picture-slot] { filter: contrast(1.12) saturate(1.2) brightness(1.08); }
+/* Farbstimmung über dem Foto: Bühnenlicht von oben links, Gegenlicht unten rechts, Vignette, Verlauf fürs Namensband */
+.wc-grade {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to top, var(--ink) 0, color-mix(in srgb, var(--ink) 92%, transparent) 17%, transparent 50%),
+    radial-gradient(90% 60% at 0% 0%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 70%),
+    radial-gradient(70% 50% at 100% 78%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
+    radial-gradient(120% 90% at 50% 38%, transparent 55%, rgba(4, 8, 16, .55) 100%);
+}
+.wc-foil { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+
+/* Namensband */
+.wc-name {
+  position: absolute; left: 4.4cqw; right: 4.4cqw; bottom: 4.6cqw;
+  display: flex; flex-direction: column; gap: 1.5cqw;
+}
+.wc-tag {
+  font-size: 15cqw; font-weight: 900; font-style: italic; font-stretch: 100%;
+  line-height: .92; white-space: nowrap; letter-spacing: -.01em;
+  align-self: flex-start; padding-right: 1.4cqw; margin-left: -.4cqw;
+  text-shadow: 0 .5cqw 1.6cqw rgba(0, 0, 0, .55);
+}
+.wc-team {
+  display: flex; align-items: center; gap: 1.8cqw;
+  font-size: 4.1cqw; font-weight: 650; font-stretch: 92%; line-height: 1; color: var(--text-soft);
+}
+.wc-team::before { content: ""; width: 5.2cqw; height: .7cqw; background: var(--accent); transform: skewX(-18deg); flex: none; }
+
+/* Fußzeile */
+.wc-edition {
+  font-size: 3.7cqw; font-weight: 750; font-stretch: 96%; line-height: 1; white-space: nowrap;
+}
+.wc-edition[data-edition]:not([data-edition="basis"]) {
+  padding: 1.5cqw 3.4cqw 1.5cqw 2.6cqw; margin-left: -1cqw;
+  background: var(--ink); color: var(--text);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1.9cqw) 100%, 0 100%);
+}
+.wc-number {
+  font-size: 3.5cqw; font-weight: 650; font-stretch: 88%; line-height: 1; white-space: nowrap;
+  font-variant-numeric: tabular-nums; letter-spacing: .02em;
+}
+
+/* Lichtreflex, der dem Finger oder der Maus folgt */
+.wc-glare {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(farthest-corner circle at var(--px) var(--py), rgba(255, 255, 255, .85) 0, rgba(255, 255, 255, .28) 18%, rgba(255, 255, 255, 0) 58%);
+  mix-blend-mode: overlay;
+  opacity: calc(var(--glare) * (.35 + var(--on) * .65));
+  transition: opacity .4s;
+}
+
+/* ───────── Bronze: matt, kein Glanz ───────── */
+.wc-card[data-rarity="bronze"] { --text: #f6e9dc; --text-soft: rgba(246, 233, 220, .8); --glare: .14; --tilt: .75; }
+.wc-card[data-rarity="bronze"] .wc-fx {
+  background: repeating-linear-gradient(115deg, rgba(0, 0, 0, .05) 0 .3cqw, rgba(255, 255, 255, .03) .3cqw .7cqw);
+}
+
+/* ───────── Silber: gebürstetes Metall ───────── */
+.wc-card[data-rarity="silber"] {
+  --edge: linear-gradient(140deg, #f4f6f8, #6c737b 45%, #dfe3e7);
+  --plate: linear-gradient(100deg, #a3a9b0, #d9dde1 26%, #959ba3 52%, #cdd2d7 76%, #8a9098);
+  --accent: #b9c2cc; --glare: .34; --tilt: .85;
+  --head: #171b21;
+}
+.wc-card[data-rarity="silber"] .wc-fx {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .16) 0 .12cqw, rgba(0, 0, 0, .05) .12cqw .3cqw, rgba(255, 255, 255, 0) .3cqw .55cqw),
+    linear-gradient(100deg, transparent calc(var(--px) - 26%), rgba(255, 255, 255, .5) var(--px), transparent calc(var(--px) + 26%));
+  opacity: calc(.75 + var(--on) * .25);
+}
+
+/* ───────── Gold: glänzend ───────── */
+.wc-card[data-rarity="gold"] {
+  --edge: linear-gradient(140deg, #fff3c4, #8a5c0c 45%, #f5d67c);
+  --plate: linear-gradient(125deg, #a87416, #f4d272 24%, #bd8a22 47%, #ffe9a0 63%, #a36f12 82%, #e6bf58);
+  --accent: #f0c45a; --glow: rgba(240, 196, 90, .16); --glare: .5;
+  --head: #2a1a02;
+}
+.wc-card[data-rarity="gold"] .wc-fx {
+  background: linear-gradient(115deg, transparent calc(var(--px) - 22%), rgba(255, 252, 235, .75) var(--px), transparent calc(var(--px) + 22%));
+  mix-blend-mode: soft-light;
+  opacity: calc(.5 + var(--on) * .5);
+}
+
+/* ───────── Platin: kühles Silberblau, leichter Glanz ───────── */
+.wc-card[data-rarity="platin"] {
+  --edge: linear-gradient(140deg, #ffffff, #4f8198 45%, #d4eef6);
+  --plate: linear-gradient(130deg, #7eabc0, #e1f4f9 27%, #93bfd1 50%, #eefafd 66%, #6d9db4 86%);
+  --accent: #9fd6ea; --glow: rgba(159, 214, 234, .18); --glare: .55;
+  --head: #0c2431;
+}
+.wc-card[data-rarity="platin"] .wc-fx {
+  background:
+    linear-gradient(118deg, transparent calc(var(--px) - 30%), rgba(255, 255, 255, .7) var(--px), transparent calc(var(--px) + 30%)),
+    linear-gradient(62deg, transparent calc(var(--py) - 18%), rgba(190, 240, 255, .45) var(--py), transparent calc(var(--py) + 18%));
+  mix-blend-mode: soft-light;
+  opacity: calc(.55 + var(--on) * .45);
+}
+
+/* ───────── Diamant: Glitzerpartikel im Rahmen ───────── */
+.wc-card[data-rarity="diamant"] {
+  --edge: linear-gradient(140deg, #d6e8ff, #0f2c7c 45%, #8fbcff);
+  --plate: linear-gradient(140deg, #14348f, #2c68e0 34%, #5d9bff 52%, #1d47b4 74%, #102a78);
+  --accent: #6fa8ff; --glow: rgba(74, 134, 255, .3); --glare: .6;
+}
+.wc-card[data-rarity="diamant"] .wc-fx {
+  background:
+    radial-gradient(circle at 22% 31%, #fff 0 .3cqw, transparent .46cqw) 0 0 / 7.3cqw 9.1cqw,
+    radial-gradient(circle at 71% 64%, #fff 0 .22cqw, transparent .36cqw) 0 0 / 5.3cqw 6.7cqw,
+    radial-gradient(circle at 43% 82%, #dcebff 0 .4cqw, transparent .58cqw) 0 0 / 11.3cqw 8.3cqw,
+    radial-gradient(circle at 86% 17%, #fff 0 .16cqw, transparent .28cqw) 0 0 / 3.7cqw 4.3cqw,
+    radial-gradient(circle at 12% 67%, #eef5ff 0 .28cqw, transparent .44cqw) 0 0 / 9.7cqw 12.1cqw;
+  background-position:
+    calc(var(--mx) * 1.2cqw) calc(var(--my) * 1.2cqw),
+    calc(var(--mx) * -1.8cqw) calc(var(--my) * 1.6cqw),
+    calc(var(--mx) * 2.4cqw) calc(var(--my) * -2cqw),
+    calc(var(--mx) * -.9cqw) calc(var(--my) * -1.1cqw),
+    calc(var(--mx) * 1.6cqw) calc(var(--my) * 2.2cqw);
+  -webkit-mask-image: radial-gradient(circle at var(--px) var(--py), #000 0, rgba(0, 0, 0, .62) 28%, rgba(0, 0, 0, .3) 62%);
+          mask-image: radial-gradient(circle at var(--px) var(--py), #000 0, rgba(0, 0, 0, .62) 28%, rgba(0, 0, 0, .3) 62%);
+}
+.wc-card[data-rarity="diamant"] .wc-foil {
+  opacity: calc(.18 + var(--on) * .3);
+  background: linear-gradient(120deg, transparent calc(var(--px) - 24%), rgba(160, 205, 255, .65) var(--px), transparent calc(var(--px) + 24%));
+  mix-blend-mode: screen;
+}
+
+/* ───────── Holo für Champion und Grand Champion ─────────
+   Regenbogen, der nur auf den Linien eines Gradnetzes (Längen- und Breitenkreise) sichtbar wird.
+   Über dem Foto bleibt die Bildmitte frei, damit das Gesicht nicht überdeckt wird. */
+.wc-card[data-rarity="champion"] .wc-fx,
+.wc-card[data-rarity="grandchampion"] .wc-fx,
+.wc-card[data-rarity="champion"] .wc-foil,
+.wc-card[data-rarity="grandchampion"] .wc-foil {
+  --pole: calc(50% + var(--mx) * 14%) 118%;
+  background:
+    repeating-linear-gradient(115deg,
+      #ff5d7a 0%, #ffb24d 8%, #fff36b 16%, #5dff9b 24%, #4dd9ff 32%, #7a7bff 40%, #e36bff 48%, #ff5d7a 56%)
+    calc(50% + var(--mx) * 60%) calc(50% + var(--my) * 60%) / 260% 260%;
+  -webkit-mask-image:
+    repeating-radial-gradient(ellipse 130% 78% at var(--pole), #000 0 .34cqw, transparent .34cqw 3cqw),
+    repeating-conic-gradient(from 0deg at var(--pole), #000 0 .34deg, transparent .34deg 5deg);
+          mask-image:
+    repeating-radial-gradient(ellipse 130% 78% at var(--pole), #000 0 .34cqw, transparent .34cqw 3cqw),
+    repeating-conic-gradient(from 0deg at var(--pole), #000 0 .34deg, transparent .34deg 5deg);
+  mix-blend-mode: screen;
+}
+.wc-card[data-rarity="champion"] .wc-foil,
+.wc-card[data-rarity="grandchampion"] .wc-foil {
+  -webkit-mask-image:
+    radial-gradient(ellipse 62% 52% at 50% 34%, transparent 55%, #000 100%),
+    repeating-radial-gradient(ellipse 130% 78% at var(--pole), #000 0 .34cqw, transparent .34cqw 3cqw),
+    repeating-conic-gradient(from 0deg at var(--pole), #000 0 .34deg, transparent .34deg 5deg);
+          mask-image:
+    radial-gradient(ellipse 62% 52% at 50% 34%, transparent 55%, #000 100%),
+    repeating-radial-gradient(ellipse 130% 78% at var(--pole), #000 0 .34cqw, transparent .34cqw 3cqw),
+    repeating-conic-gradient(from 0deg at var(--pole), #000 0 .34deg, transparent .34deg 5deg);
+  -webkit-mask-composite: source-in, source-over;
+          mask-composite: intersect, add;
+}
+.wc-card[data-rarity="champion"] .wc-head, .wc-card[data-rarity="champion"] .wc-foot { text-shadow: 0 0 .5cqw #1c0a4a, 0 0 1.4cqw #1c0a4a, 0 0 2.2cqw #1c0a4a; }
+.wc-card[data-rarity="grandchampion"] .wc-head, .wc-card[data-rarity="grandchampion"] .wc-foot { text-shadow: 0 0 .5cqw #2a050d, 0 0 1.4cqw #2a050d, 0 0 2.2cqw #2a050d; }
+.wc-card[data-rarity="grandchampion"] .wc-edition { text-shadow: none; }
+
+/* ───────── Champion: Regenbogen-Holo, wandert beim Kippen ───────── */
+.wc-card[data-rarity="champion"] {
+  --edge: linear-gradient(140deg, #f0dcff, #2a0f66 42%, #c59bff 70%, #7fe3ff);
+  --plate: linear-gradient(150deg, #2b1168, #5a27c8 40%, #7a3df0 58%, #3a178c 82%);
+  --accent: #b78cff; --glow: rgba(140, 86, 255, .42); --glare: .7;
+}
+.wc-card[data-rarity="champion"] .wc-fx { opacity: calc(.5 + var(--on) * .4); }
+.wc-card[data-rarity="champion"] .wc-foil { opacity: calc(.12 + var(--on) * .4); }
+
+/* ───────── Grand Champion: animierter Holo-Rahmen, leuchtendes Bild ───────── */
+.wc-card[data-rarity="grandchampion"] {
+  --edge: #1a0308;
+  --plate: linear-gradient(155deg, #2a050d, #8f1027 36%, #d21d3c 54%, #5c0a1a 78%, #1c0409);
+  --accent: #ff5a6e; --glow: rgba(255, 70, 96, .55); --glare: .8;
+  --text: #fff6e2;
+}
+.wc-card[data-rarity="grandchampion"] .wc-body::before,
+.wc-card[data-rarity="grandchampion"] .wc-window::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 180%; aspect-ratio: 1;
+  background: conic-gradient(#ffd76a, #fff8d8, #ff4d6a, #ff9a3d, #ffe58a, #ff3d8b, #8a6bff, #4de1ff, #ffd76a);
+  animation: wc-spin 5s linear infinite;
+}
+.wc-card[data-rarity="grandchampion"] .wc-plate { inset: 1cqw; border-radius: 3.7cqw; }
+.wc-card[data-rarity="grandchampion"] .wc-fx { inset: 1cqw; border-radius: 3.7cqw; opacity: calc(.5 + var(--on) * .4); }
+.wc-card[data-rarity="grandchampion"] .wc-view { inset: .75cqw; }
+.wc-card[data-rarity="grandchampion"] .wc-foil { opacity: calc(.18 + var(--on) * .45); }
+.wc-card[data-rarity="grandchampion"] .wc-photo { filter: contrast(1.12) saturate(1.2) brightness(1.08); }
+.wc-card[data-rarity="grandchampion"] .wc-grade::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgba(255, 222, 140, .5), transparent 72%),
+    linear-gradient(105deg, transparent 38%, rgba(255, 244, 214, .3) 50%, transparent 62%) 0 0 / 300% 100%;
+  mix-blend-mode: screen;
+  animation: wc-sweep 4.5s ease-in-out infinite;
+}
+.wc-card[data-rarity="grandchampion"] .wc-tag,
+.wc-card[data-rarity="champion"] .wc-tag,
+.wc-card[data-rarity="gold"] .wc-tag {
+  background: var(--tag-fill); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  text-shadow: none; filter: drop-shadow(0 .5cqw 1.2cqw rgba(0, 0, 0, .6));
+}
+.wc-card[data-rarity="gold"] { --tag-fill: linear-gradient(180deg, #fff6d0 20%, #f0c45a 62%, #c8922a); }
+.wc-card[data-rarity="champion"] { --tag-fill: linear-gradient(180deg, #ffffff 25%, #d9c2ff 65%, #a98bff); }
+.wc-card[data-rarity="grandchampion"] { --tag-fill: linear-gradient(180deg, #fffdf2 18%, #ffe08a 58%, #ffb347 82%, #ff7a5a); }
+.wc-card[data-rarity="grandchampion"] .wc-edition[data-edition]:not([data-edition="basis"]) {
+  background: linear-gradient(100deg, #ffe7a0, #f3b948); color: #2a1202;
+}
+
+/* Schrift auf hellem Metall dunkel und wie eingraviert */
+.wc-card[data-rarity="silber"] .wc-head, .wc-card[data-rarity="silber"] .wc-foot,
+.wc-card[data-rarity="gold"] .wc-head, .wc-card[data-rarity="gold"] .wc-foot,
+.wc-card[data-rarity="platin"] .wc-head, .wc-card[data-rarity="platin"] .wc-foot {
+  color: var(--head); text-shadow: 0 .14cqw 0 rgba(255, 255, 255, .4);
+}
+
+@keyframes wc-spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes wc-sweep { 0%, 100% { background-position: 0 0, 120% 0; } 50% { background-position: 0 0, -20% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-card[data-rarity="grandchampion"] .wc-body::before,
+  .wc-card[data-rarity="grandchampion"] .wc-window::before,
+  .wc-card[data-rarity="grandchampion"] .wc-grade::after { animation: none; }
+  .wc-body { transition: none; }
+}
