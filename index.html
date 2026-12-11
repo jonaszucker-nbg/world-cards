@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>World Cards – Kartenvorschau</title>
+<meta name="claude:search" content="Vorschau der World Cards, Sammelkarten mit E-Sport-Profis in sieben Seltenheiten von Bronze bis Grand Champion. Man kippt die Karten mit Maus oder Finger, wählt eigene Fotos vom Gerät und sieht alle Karten der Saison in einem Raster. Dunkle Seite mit Metall- und Holo-Rahmen, Trading-Card-Galerie.">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/card.css">
 <style>
@@ -12,23 +13,44 @@
   main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
   h1 { font-size: clamp(30px, 7vw, 52px); font-weight: 900; font-style: italic; font-stretch: 130%; line-height: 1; margin: 12px 0 10px; }
   h2 { font-size: 22px; font-weight: 800; font-stretch: 110%; margin: 56px 0 6px; }
-  p { margin: 0; max-width: 60ch; line-height: 1.5; color: #aab4c3; font-size: 16px; }
+  p { margin: 0; max-width: 62ch; line-height: 1.5; color: #aab4c3; font-size: 16px; }
+  code { font-family: inherit; font-weight: 700; color: #e9edf3; }
   .hero { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 36px 28px; margin-top: 28px; }
   .hero figure { margin: 0; display: flex; flex-direction: column; gap: 14px; }
   .hero figcaption { font-size: 14px; color: #8c97a8; line-height: 1.4; }
   .hero figcaption b { color: #e9edf3; font-weight: 750; }
   .all { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; margin-top: 20px; }
-  button.gyro { margin-top: 18px; font: inherit; font-weight: 750; font-size: 16px; padding: 12px 18px; min-height: 44px; border-radius: 10px; border: 1px solid #3a4658; background: #131b2a; color: #e9edf3; cursor: pointer; }
-  button.gyro:focus-visible { outline: 3px solid #6fa8ff; outline-offset: 2px; }
-  .note { margin-top: 10px; font-size: 14px; }
+  .btn { font: inherit; font-weight: 750; font-size: 16px; padding: 12px 18px; min-height: 44px; border-radius: 10px; border: 1px solid #3a4658; background: #131b2a; color: #e9edf3; cursor: pointer; }
+  .btn.main { background: #e9edf3; color: #0a0f18; border-color: #e9edf3; }
+  .btn.quiet { background: none; border-color: transparent; color: #aab4c3; text-decoration: underline; padding-inline: 4px; }
+  .btn:focus-visible { outline: 3px solid #6fa8ff; outline-offset: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+  .status { margin-top: 14px; color: #e9edf3; font-weight: 650; }
+  .report { margin-top: 8px; font-size: 14px; }
+  .report p { font-size: 14px; margin-top: 6px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>
 <main>
   <h1>World Cards</h1>
   <p>Kartenvorschau der Saison 2026. Karte mit Maus oder Finger bewegen, dann wandert das Licht. Je seltener die Karte, desto stärker der Effekt.</p>
-  <button class="gyro" type="button" hidden>Karten mit dem Handy neigen</button>
-  <p class="note" role="status"></p>
+  <div class="row" id="gyro-row" hidden>
+    <button class="btn" id="gyro" type="button">Karten mit dem Handy neigen</button>
+  </div>
+  <p class="report" id="gyro-note" role="status"></p>
+
+  <h2>Deine Fotos</h2>
+  <p>Wähle einen Ordner oder mehrere Fotos von diesem Gerät. Jedes Foto landet auf der passenden Karte, wenn im Dateinamen der Gamertag oder die Kartennummer steht, zum Beispiel <code>zen.jpg</code> oder <code>eu-007.jpg</code>. Die Fotos bleiben nur in diesem Browser gespeichert und werden nirgends hochgeladen.</p>
+  <div class="row">
+    <button class="btn main" id="pick-folder" type="button" hidden>Ordner wählen</button>
+    <button class="btn main" id="pick-files" type="button">Fotos wählen</button>
+    <button class="btn quiet" id="clear" type="button" hidden>Alle Fotos entfernen</button>
+  </div>
+  <input class="visually-hidden" id="in-folder" type="file" webkitdirectory multiple tabindex="-1" aria-hidden="true">
+  <input class="visually-hidden" id="in-files" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+  <p class="status" id="photo-status" role="status"></p>
+  <div class="report" id="photo-report"></div>
 
   <h2>Die sieben Seltenheiten</h2>
   <div class="hero" id="hero"></div>
@@ -38,6 +60,7 @@
   <div class="all" id="all"></div>
 </main>
 <script src="js/card.js"></script>
+<script src="js/photos.js"></script>
 <script>
 (function () {
   var SHOW = ['ssa-003', 'apac-003', 'oce-001', 'sam-004', 'na-002', 'eu-001', 'mena-004'];
@@ -50,44 +73,128 @@
     'Champion': 'die besten zehn bis zwanzig der Welt',
     'Grand Champion': 'nur eine Handvoll pro Saison'
   };
+  var $ = function (id) { return document.getElementById(id); };
+  var karten = [];
+  var elsById = {};   // Karten-ID -> alle Kartenelemente auf der Seite
+  var urls = {};      // Karten-ID -> Objekt-URL des gespeicherten Fotos
+
+  function add(parent, k, tilt) {
+    var card = WorldCards.render(k);
+    if (tilt) WorldCards.enableTilt(card, { scroll: true });
+    (elsById[k.id] = elsById[k.id] || []).push(card);
+    parent.appendChild(card);
+    return card;
+  }
+
+  /* ── Fotos anzeigen ── */
+  function show(id, blob) {
+    if (urls[id]) URL.revokeObjectURL(urls[id]);
+    urls[id] = blob ? URL.createObjectURL(blob) : null;
+    (elsById[id] || []).forEach(function (card) { WorldCards.setPhoto(card, urls[id]); });
+  }
+  function status() {
+    var n = Object.keys(urls).filter(function (id) { return urls[id]; }).length;
+    $('photo-status').textContent = n ? n + ' von ' + karten.length + ' Karten haben ein Foto.' : 'Noch keine Fotos gewählt.';
+    $('clear').hidden = !n;
+  }
+  function line(text) { var p = document.createElement('p'); p.textContent = text; $('photo-report').appendChild(p); }
+  function report(r) {
+    $('photo-report').textContent = '';
+    if (r.matched.length) line(r.matched.length + (r.matched.length === 1 ? ' Foto zugeordnet: ' : ' Fotos zugeordnet: ') + r.matched.map(function (m) { return m.gamertag; }).join(', ') + '.');
+    if (r.ambiguous.length) r.ambiguous.forEach(function (a) {
+      line(a.name + ' passt zu mehreren Karten (' + a.cards.map(function (c) { return c.gamertag + ' = ' + c.id; }).join(', ') + '). Nimm die Kartennummer als Dateinamen.');
+    });
+    if (r.unmatched.length) line('Keine Karte gefunden für: ' + r.unmatched.slice(0, 12).join(', ') + (r.unmatched.length > 12 ? ' und ' + (r.unmatched.length - 12) + ' weitere' : '') + '. Im Dateinamen muss der Gamertag oder die Kartennummer stehen.');
+    if (r.failed.length) line('Nicht lesbar: ' + r.failed.join(', ') + '. Am sichersten sind JPG und PNG.');
+    if (!r.matched.length && !r.ambiguous.length && !r.unmatched.length && !r.failed.length) line('In der Auswahl waren keine Bilder.');
+  }
+  function take(input) {
+    if (!input.files || !input.files.length) return;
+    $('photo-status').textContent = 'Fotos werden eingelesen …';
+    WorldCardsPhotos.importFiles(input.files, karten).then(function (r) {
+      r.matched.forEach(function (m) { show(m.id, m.blob); });
+      report(r); status();
+    }).catch(function () {
+      // Speichern nicht möglich (z. B. privater Modus): Fotos wenigstens für diesen Besuch zeigen
+      var shown = 0;
+      Array.prototype.forEach.call(input.files, function (f) {
+        var m = WorldCardsPhotos.match(f.name, karten);
+        if (m && m.card) { show(m.card.id, f); shown++; }
+      });
+      $('photo-report').textContent = '';
+      line(shown + ' Fotos werden angezeigt, konnten aber nicht gespeichert werden. Dieser Browser erlaubt hier keinen Speicher, beim nächsten Öffnen musst du sie neu wählen.');
+      status();
+    }).then(function () { input.value = ''; });
+  }
+
+  if ('webkitdirectory' in $('in-folder')) $('pick-folder').hidden = false;
+  $('pick-folder').addEventListener('click', function () { $('in-folder').click(); });
+  $('pick-files').addEventListener('click', function () { $('in-files').click(); });
+  $('in-folder').addEventListener('change', function () { take($('in-folder')); });
+  $('in-files').addEventListener('change', function () { take($('in-files')); });
+
+  var armed = false, timer = 0;
+  $('clear').addEventListener('click', function () {
+    var btn = $('clear');
+    if (!armed) {
+      armed = true; btn.textContent = 'Wirklich alle entfernen?';
+      timer = setTimeout(function () { armed = false; btn.textContent = 'Alle Fotos entfernen'; }, 4000);
+      return;
+    }
+    clearTimeout(timer); armed = false; btn.textContent = 'Alle Fotos entfernen';
+    var done = function () {
+      Object.keys(urls).forEach(function (id) { show(id, null); });
+      $('photo-report').textContent = ''; status();
+    };
+    WorldCardsPhotos.clear().then(done, done);
+  });
+
+  /* ── Karten laden ── */
   fetch('data/players.json').then(function (r) { return r.json(); }).then(function (data) {
+    karten = data.karten;
     var byId = {};
-    data.karten.forEach(function (k) { byId[k.id] = k; });
-    var hero = document.getElementById('hero');
+    karten.forEach(function (k) { byId[k.id] = k; });
     var cards = [];
     SHOW.forEach(function (id) {
       var k = byId[id];
       var fig = document.createElement('figure');
-      var card = WorldCards.enableTilt(WorldCards.render(k));
+      cards.push(add(fig, k, true));
       var cap = document.createElement('figcaption');
       var b = document.createElement('b');
       b.textContent = k.seltenheit;
       cap.appendChild(b);
       cap.appendChild(document.createTextNode(': ' + WHO[k.seltenheit]));
-      fig.appendChild(card); fig.appendChild(cap); hero.appendChild(fig);
-      cards.push(card);
+      fig.appendChild(cap);
+      $('hero').appendChild(fig);
     });
-    var all = document.getElementById('all');
-    data.karten.forEach(function (k) { var c = WorldCards.render(k); all.appendChild(c); cards.push(c); });
-    document.getElementById('count').textContent = data.karten.length + ' Karten aus sieben Regionen. ' + data.stand + '.';
+    var heroCount = cards.length;
+    karten.forEach(function (k) { cards.push(add($('all'), k, false)); });
+    $('count').textContent = karten.length + ' Karten aus sieben Regionen. ' + data.stand + '.';
+
     var fit = function () { cards.forEach(WorldCards.fitTag); };
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
     window.addEventListener('resize', fit);
+
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) { if (e.isIntersecting) { WorldCards.wobble(e.target); io.unobserve(e.target); } });
       }, { threshold: .7 });
-      cards.slice(0, SHOW.length).forEach(function (c) { io.observe(c); });
+      cards.slice(0, heroCount).forEach(function (c) { io.observe(c); });
     }
+
+    WorldCardsPhotos.all().then(function (rows) {
+      rows.forEach(function (row) { if (byId[row.id]) show(row.id, row.blob); });
+    }, function () {}).then(status);
   });
 
-  var btn = document.querySelector('button.gyro');
-  var note = document.querySelector('.note');
-  if (window.DeviceOrientationEvent && matchMedia('(pointer: coarse)').matches) btn.hidden = false;
-  btn.addEventListener('click', function () {
+  /* ── Lagesensor: nur auf Handys und nicht in eingebetteten Seiten ── */
+  var framed = false;
+  try { framed = window.self !== window.top; } catch (err) { framed = true; }
+  if (window.DeviceOrientationEvent && matchMedia('(pointer: coarse)').matches && !framed) $('gyro-row').hidden = false;
+  $('gyro').addEventListener('click', function () {
     WorldCards.enableGyro().then(function (ok) {
-      note.textContent = ok ? 'Neigen ist an. Halte das Handy ruhig und kippe es leicht.' : 'Der Lagesensor ist auf diesem Gerät nicht freigegeben. Mit dem Finger über die Karte ziehen geht trotzdem.';
-      if (ok) btn.hidden = true;
+      $('gyro-note').textContent = ok ? 'Neigen ist an. Halte das Handy ruhig und kippe es leicht.' : 'Der Lagesensor ist auf diesem Gerät nicht freigegeben. Mit dem Finger über die Karte wischen geht trotzdem.';
+      if (ok) $('gyro-row').hidden = true;
     });
   });
 })();

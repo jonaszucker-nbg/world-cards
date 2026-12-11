@@ -90,7 +90,7 @@ for region, teams in REGIONS.items():
             "seltenheit": rarity,
             "edition": edition,
             "editionText": etext,
-            "bild": f"assets/photos/{cid}.jpg",
+            "bild": "",
             "bildQuelle": LP + (foto[0] if foto else slug),
             "bildUrheber": foto[1] if foto else "",
             "saison": 2026,
@@ -99,7 +99,7 @@ for region, teams in REGIONS.items():
 
 out = {
     "stand": "RLCS 2026 World Championship, Kader laut Liquipedia (abgerufen am 11.12.2026)",
-    "hinweis": "bild zeigt auf assets/photos/<id>.jpg. Fehlt die Datei, zeigt die Karte den Spielfeld-Hintergrund. bildQuelle ist die Seite, auf der ein passendes Foto zu finden ist. Fotos sind urheberrechtlich geschützt: nur privat nutzen, für eine Veröffentlichung Erlaubnis einholen oder tauschen.",
+    "hinweis": "Fotos kommen über die Schaltflächen 'Ordner wählen' oder 'Fotos wählen' in der Vorschau und bleiben nur im Browser gespeichert. bild bleibt leer, solange kein Foto mit Nutzungserlaubnis im Repo liegt. bildQuelle ist die Seite, auf der ein passendes Foto zu finden ist.",
     "karten": cards,
 }
 path = pathlib.Path(__file__).resolve().parent.parent / "data" / "players.json"

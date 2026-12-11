@@ -1,6 +1,7 @@
 /* World Cards – Karten bauen und kippen.
    WorldCards.render(karte)      -> <article class="wc-card"> aus einer Zeile von data/players.json
-   WorldCards.enableTilt(el)     -> Karte folgt Maus oder Finger
+   WorldCards.enableTilt(el)     -> Karte folgt Maus oder Finger ({ scroll: true }: Seite bleibt mit dem Finger scrollbar)
+   WorldCards.setPhoto(el, url)  -> Foto der Karte setzen oder (ohne url) entfernen
    WorldCards.enableGyro()       -> alle kippbaren Karten folgen dem Lagesensor des Handys
    WorldCards.fitTag(el)         -> Gamertag auf die Breite des Namensbands einpassen */
 (function () {
@@ -124,8 +125,21 @@
     card.style.setProperty('--ry', '0deg');
   }
 
-  function enableTilt(card) {
-    card.setAttribute('data-tilt', '');
+  function setPhoto(card, url) {
+    var view = card.querySelector('.wc-view');
+    if (!view) return;
+    var img = view.querySelector('.wc-photo');
+    if (!url) { if (img) img.remove(); return; }
+    if (!img) {
+      img = el('img', 'wc-photo');
+      img.alt = '';
+      view.insertBefore(img, view.querySelector('.wc-grade'));
+    }
+    img.src = url;
+  }
+
+  function enableTilt(card, opts) {
+    card.setAttribute('data-tilt', opts && opts.scroll ? 'scroll' : 'on');
     var frame = 0, last = null;
     function apply() {
       frame = 0;
@@ -192,5 +206,5 @@
     }).catch(function () { return false; });
   }
 
-  window.WorldCards = { render: render, fitTag: fitTag, enableTilt: enableTilt, enableGyro: enableGyro, wobble: wobble, rest: rest, RARITY: RARITY };
+  window.WorldCards = { render: render, fitTag: fitTag, setPhoto: setPhoto, enableTilt: enableTilt, enableGyro: enableGyro, wobble: wobble, rest: rest, RARITY: RARITY };
 })();

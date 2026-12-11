@@ -26,6 +26,8 @@
   -webkit-user-select: none; user-select: none;
 }
 .wc-card[data-tilt] { touch-action: none; cursor: grab; }
+/* In einer scrollbaren Seite: senkrecht wischen scrollt, waagrecht wischen kippt */
+.wc-card[data-tilt="scroll"] { touch-action: pan-y; }
 
 .wc-body {
   position: relative;
