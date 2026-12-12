@@ -1,12 +1,12 @@
 /* World Cards – Karten bauen und kippen.
    WorldCards.render(karte)      -> <article class="wc-card"> aus einer Zeile von data/players.json
    WorldCards.enableTilt(el)     -> Karte folgt Maus oder Finger ({ scroll: true }: Seite bleibt mit dem Finger scrollbar)
-   WorldCards.setPhoto(el, url)  -> Foto der Karte setzen oder (ohne url) entfernen
+   WorldCards.setPhoto(el, url, fokus) -> Foto der Karte setzen oder (ohne url) entfernen; fokus z. B. "50% 20%"
    WorldCards.enableGyro()       -> alle kippbaren Karten folgen dem Lagesensor des Handys
    WorldCards.fitTag(el)         -> Gamertag auf die Breite des Namensbands einpassen
 
    Das Aussehen steckt in css/card.css und hängt an drei Attributen:
-   data-edition (Aufbau), data-season (Farben und Muster), data-rarity (Rang). */
+   data-edition (Aufbau und Motiv), data-season (Farben), data-rarity (Rang). */
 (function () {
   'use strict';
 
@@ -15,7 +15,7 @@
     'Diamant': 'diamant', 'Champion': 'champion', 'Grand Champion': 'grandchampion',
     'Supersonic Legend': 'ssl'
   };
-  var PIPS = 8;
+  var ROMAN = { s1: 'I', s2: 'II', s3: 'III', s4: 'IV', s5: 'V', s6: 'VI', s7: 'VII', s8: 'VIII' };
   var STARS = { '3v3': 3, '2v2': 2, '1v1': 1 };
   var MAX_TILT = 14; // Grad
 
@@ -40,7 +40,10 @@
 
     var body = el('div', 'wc-body');
     body.appendChild(el('div', 'wc-plate'));
-    body.appendChild(el('div', 'wc-deco'));
+    var deco = el('div', 'wc-deco');
+    // Großes Zeichen im Motiv: bei Legenden die Season als römische Zahl
+    deco.dataset.word = ROMAN[root.dataset.season] || card.saisonKurz || '';
+    body.appendChild(deco);
     body.appendChild(el('div', 'wc-fx'));
 
     var win = el('div', 'wc-window');
@@ -52,6 +55,8 @@
       photo.loading = 'lazy';
       photo.addEventListener('error', function () { photo.remove(); root.classList.remove('has-photo'); });
       photo.src = base + card.bild;
+      // Bildausschnitt: wo im Foto das Gesicht sitzt, z. B. "50% 20%"
+      if (card.bildFokus) root.style.setProperty('--photo-pos', card.bildFokus);
       view.appendChild(photo);
       root.classList.add('has-photo');
     }
@@ -71,10 +76,9 @@
     }
 
     var rarity = el('div', 'wc-rarity');
-    var pips = el('span', 'wc-pips');
-    pips.setAttribute('aria-hidden', 'true');
-    for (var i = 0; i < PIPS; i++) pips.appendChild(el('i'));
-    rarity.appendChild(pips);
+    var rank = el('span', 'wc-rank');
+    rank.setAttribute('aria-hidden', 'true');
+    rarity.appendChild(rank);
     rarity.appendChild(el('span', 'wc-rarity-name', card.seltenheit));
     body.appendChild(rarity);
 
@@ -150,11 +154,12 @@
     card.style.setProperty('--ry', '0deg');
   }
 
-  function setPhoto(card, url) {
+  function setPhoto(card, url, focus) {
     var view = card.querySelector('.wc-view');
     if (!view) return;
     var img = view.querySelector('.wc-photo');
     card.classList.toggle('has-photo', !!url);
+    if (focus) card.style.setProperty('--photo-pos', focus); else card.style.removeProperty('--photo-pos');
     if (!url) { if (img) img.remove(); return; }
     if (!img) {
       img = el('img', 'wc-photo');

@@ -22,21 +22,23 @@ Jede Karte hat drei Merkmale, die unabhängig voneinander sind.
 | --- | --- | --- |
 | Edition | Aufbau und Motiv der Karte | Basis, Rookie, Coach, Weltmeister, Legende |
 | Saison | Farben und kleine Abwandlungen innerhalb der Edition | Season 1 bis 8, 2021–22, 2022–23, 2024, 2025, 2026 |
-| Rang | Rand, Abzeichen mit acht Strichen, Glanz beim Kippen | Bronze, Silber, Gold, Platin, Diamant, Champion, Grand Champion, Supersonic Legend |
+| Rang | Rand, Abzeichen mit eigener Form je Rang, Glanz beim Kippen | Bronze, Silber, Gold, Platin, Diamant, Champion, Grand Champion, Supersonic Legend |
 
 Die Editionen:
 
 | Edition | Wer | Design |
 | --- | --- | --- |
-| Basis | Alle Spieler der Weltmeisterschaft einer Saison | Stadion bei Nacht: Bildfenster in Spielfeldform, Flutlicht in den zwei Saisonfarben |
-| Rookie | Neulinge bei ihrer ersten Weltmeisterschaft | Leuchtende Karte in der warmen Saisonfarbe, schräg angeschnittenes Bild, Boost-Streifen |
-| Coach | Trainer der Teams | Taktiktafel mit gezeichnetem Spielzug, Foto als angeklebter Abzug |
-| Weltmeister | Weltmeister jeder Saison seit 2021–22, dazu die Titel im 2v2 und 1v1 | Foto bis zum Rand, goldene Linie, Medaillenband in den Saisonfarben mit einem Stern je Spieler im Team |
-| Legende | Weltmeister der Seasons 1 bis 8 | Heller Karton mit feinen Linien wie auf einer Urkunde, Bild im Bogen in der Tinte der Season, Siegel |
+| Basis | Alle Spieler der Weltmeisterschaft einer Saison | Flutlicht: großes Foto mit schräger Unterkante, kräftiger Balken in der zweiten Saisonfarbe, die Saisonzahl groß hinter dem Namen. Zeigt alle Angaben |
+| Rookie | Neulinge bei ihrer ersten Weltmeisterschaft | Aufkleber: leuchtende Karte mit Punktraster, das Foto als schräg geklebter Sticker, Klebestreifen mit „Rookie“, Zackenstern mit der Saison |
+| Coach | Trainer der Teams | Ausweis: helle Karte, Farbbalken mit dem Wort „Coach“, Schlitz für das Band, Passfoto |
+| Weltmeister | Weltmeister jeder Saison seit 2021–22, dazu die Titel im 2v2 und 1v1 | Pokalnacht, die stärkste Karte: Foto bis zum Rand, Scheinwerfer, Goldregen, goldener Rahmen, Wimpel mit dem Jahr und ein Stern je Spieler im Team. Text: nur der Name |
+| Legende | Weltmeister der Seasons 1 bis 8 | Medaille: elfenbeinfarbene Karte, Foto rund in zwei Tönen mit goldenem Ring und Lorbeerkranz, die Season als römische Zahl. Text: Name und Team |
 
-- Jede Saison hat zwei Farben. Dazu ändern sich je Saison Winkel und Abstände der Muster, und Schrägen werden gespiegelt.
-- Der Rang verändert nur Rand, Abzeichen und Glanz: Bronze matt, Silber gebürstet, Gold glänzend, Platin kühl, Diamant mit Glitzer, Champion mit Holo, Grand Champion mit umlaufendem Lichtrand, Supersonic Legend in Perlmutt mit Funkeln.
-- Das Holo ist ein Gradnetz aus Längen- und Breitenkreisen, passend zu „World“. Auf Legenden ist es eine Goldfolie.
+- Je stärker die Edition, desto weniger Text steht auf der Karte.
+- Jede Saison hat zwei Farben, und Schrägen werden je Saison gespiegelt. Bei Legenden färbt die Season Tinte und Rahmen.
+- Der Rang verändert nur Rand, Abzeichen und Glanz: Bronze matt, Silber und Gold mit Lichtstreif, Platin kühl, Diamant mit Funkeln, Champion mit Regenbogenglanz, Grand Champion mit umlaufendem Lichtrand, Supersonic Legend in Perlmutt mit Funkeln. Das Abzeichen hat je Rang eine eigene Form, vom Schild bis zum Stern.
+- Der Glanz liegt als weiche Farbfläche auf der Karte, ohne Linienmuster.
+- Bildausschnitt: `bildFokus` an einer Karte (z. B. `"50% 20%"`) legt fest, wo im Foto das Gesicht sitzt.
 - Format 5:7. Alle Maße hängen an der Kartenbreite, die Karte funktioniert von der Albumkachel bis zur Großansicht.
 - Der Gamertag wird automatisch auf die Breite eingepasst (`WorldCards.fitTag`).
 

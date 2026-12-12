@@ -3,7 +3,7 @@
 
 Jede Karte hat drei unabhängige Merkmale:
   edition    -> bestimmt das Kartendesign (Basis, Rookie, Coach, Weltmeister, Legende)
-  saison     -> wandelt das Design der Edition leicht ab (Farben, Muster)
+  saison     -> wandelt das Design der Edition leicht ab (Farben, Richtung der Schrägen)
   seltenheit -> Rang von Bronze bis Supersonic Legend, zeigt sich nur an Rand, Abzeichen und Glanz
 
 Quellen: Kader laut Liquipedia, abgerufen am 11.12.2026.

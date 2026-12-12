@@ -32,8 +32,8 @@
   .slot figcaption { font-size: 14px; color: #8c97a8; line-height: 1.4; }
   .slot figcaption b { color: #e9edf3; font-weight: 750; }
   .grid.all .slot { content-visibility: auto; contain-intrinsic-size: auto 150px; }
-  /* Im großen Raster stehen die umlaufenden Lichtränder still, das schont das Handy */
-  .calm .wc-body::before, .calm .wc-window::before, .calm .wc-view::after { animation: none; }
+  /* Im großen Raster stehen die umlaufenden Lichtränder und der Goldregen still, das schont das Handy */
+  .calm .wc-body::before, .calm .wc-deco::after { animation: none; }
   /* Karte ohne Foto: Hinweis im Bildfenster */
   .slot .wc-card:not(.has-photo) .wc-view::before {
     content: "Foto einfügen"; position: absolute; left: 50%; top: 57%; transform: translate(-50%, -50%); z-index: 1;
@@ -100,7 +100,7 @@
   <div class="grid mid" id="saison-leg"></div>
 
   <h2>Acht Ränge</h2>
-  <p>Von Bronze bis Supersonic Legend. Den Rang erkennst du am Rand, am Abzeichen mit den Strichen und am Glanz beim Kippen.</p>
+  <p>Von Bronze bis Supersonic Legend. Den Rang erkennst du am Rand, an der Form des Abzeichens und am Glanz beim Kippen.</p>
   <div class="grid mid" id="raenge"></div>
 
   <h2>Alle Karten</h2>
